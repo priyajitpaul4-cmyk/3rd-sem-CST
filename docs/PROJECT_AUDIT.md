@@ -1,8 +1,8 @@
-# Project audit — PolyCST / CST Learning Hub
+# Project audit — 3rdSem Nexus (historical repository audit plus implementation notes)
 
 **Audit baseline:** branch `arena/d072d7d4-3rd-sem-cst`, commit `f9e2f2b2e43a4d574b6c16c327b7e1332bd26851` (2026-12-14).
 
-## Current architecture and branch inventory
+## Baseline architecture and branch inventory (original audit)
 
 - This checkout contains one plain HTML/CSS/JavaScript single-page application (PolyCST), with hash-based routing and academic data loaded as classic scripts. There is no Vite project, package manifest/lockfile, `vite.config`, `/polycst/` sub-application, GitHub Actions workflow, or Pages configuration file in the inspected tree.
 - Tracked app files are `index.html`, `css/styles.css`, `js/app.js`, `js/assistant.js`, `data/{syllabus,cst201,cst203,cst205,cst207,cst209,pyq,quiz}.js`, `manifest.json`, `sw.js`, and `test/smoke.js`; the README is currently one line.
@@ -54,3 +54,10 @@
 5. Version and scope the service worker/cache to this app only, cache only successful same-origin app resources and use navigation-only offline fallback; add compatible local icon files.
 6. Rewrite project documentation, add reproducible tests/QA report, run available checks, and document limits including browser screenshot and device PWA verification.
 7. Review deployment assumptions against the actual Pages root path. Do not add workflows without checking permissions or deploying without explicit approval.
+
+
+## 3rdSem Nexus follow-up (2026-12-14)
+
+The project remains the same static single-page application and keeps its existing academic datasets, `pcst_*` localStorage keys, `window.PolyCST` integration object, and `polycst-root-` cache namespace for compatibility. The visible product identity is now **3rdSem Nexus (3SN)** with the tagline “Your Complete Semester Learning Companion”. A new scoped service-worker cache version precaches the Nexus icon assets and additive stylesheet without clearing user data. The floating local retrieval assistant, install CTA, syllabus topic search guide, and context-aware browser print output are implemented in the root app.
+
+YouTube entries are topic-based search URLs only; this source environment cannot verify individual YouTube videos or thumbnails. Browser screenshots, real mobile breakpoints and device install/print behavior are not claimed. Consult `docs/QA_REPORT.md` for checks and limitations for this feature branch.

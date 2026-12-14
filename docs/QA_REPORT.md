@@ -1,80 +1,34 @@
-# QA report
+# 3rdSem Nexus upgrade — QA report
 
 **Date:** 2026-12-14 UTC
+**Application:** the existing root-level static SPA; academic datasets and legacy persistence identifiers retained.
 
-**Original redesign QA branch:** `arena/d072d7d4-3rd-sem-cst`
+## Automated / static checks
 
-**Current README follow-up branch:** `arena/4ec9ba96-3rd-sem-cst`
-
-**Application:** the existing static PolyCST SPA at the repository root.
-
-## Commands executed
-
-| Command | Result |
+| Command or check | Result |
 |---|---|
-| `node --check js/app.js` | Passed |
-| `node --check js/assistant.js` | Passed |
-| `node --check sw.js` | Passed |
+| `npm ci` | Passed; jsdom dependencies installed, 0 vulnerabilities reported by install audit |
+| `npm run check` | Passed; static payload check, representative routes and content flows, quiz, filters, localStorage, assistant retrieval, video catalog/searches/bookmarks, print-hook smoke and worker VM simulation |
+| `npm audit --omit=optional` | Passed; 0 vulnerabilities |
+| `node --check js/app.js`, `js/assistant.js`, `sw.js` | Passed |
 | `python3 -m json.tool manifest.json` | Passed |
-| `npm ci` | Passed — installed from `package-lock.json`; audit reported zero vulnerabilities |
-| `npm run build` | Passed — static deploy payload/path check (not a bundler build) |
-| `npm test` | Passed — SPA/jsdom and service-worker simulation tests |
-| `npm run check` | Passed — static build validation and full test suite |
-| `npm audit --omit=optional` | Passed — 0 vulnerabilities |
-| HTTP smoke of root, CSS, JS, subject data, manifest, worker and icon via local static server | Passed — all returned HTTP 200 |
-| `gh pr checks 2 --repo priyajitpaul4-cmyk/3rd-sem-CST` | No checks reported for the PR branch |
-| `gh pr checks 3 --repo priyajitpaul4-cmyk/3rd-sem-CST` | No checks reported for the follow-up PR branch |
-| `gh api repos/priyajitpaul4-cmyk/3rd-sem-CST/pages` | Passed — Pages configured for `main` `/`, HTTPS on, status `built` |
-| `gh workflow list --repo priyajitpaul4-cmyk/3rd-sem-CST` | Passed — GitHub Pages `pages-build-deployment` workflow listed; no custom workflow file in checkout |
-| `gh run list --repo priyajitpaul4-cmyk/3rd-sem-CST --workflow pages-build-deployment --limit 5` | Passed — most recent observed run succeeded before this work; not this branch's deployment |
+| `git diff --check` | Passed |
+| Local HTTP smoke at `0.0.0.0:8080` | Passed: `/`, app HTML, Nexus stylesheet, app JS, CST209 dataset, manifest, worker, SVG icon and maskable PNG all returned HTTP 200 with nonempty bodies |
+| Responsive visual run at 320/360/390/430 px, tablet and desktop; keyboard/screen-reader, real print-to-PDF, native installation and physical-device offline test | Not performed: no browser engine or automation/device harness was available |
+| GitHub push / PR | Pending final branch publish; do not merge or deploy |
 
-## Passed checks
+`npm run check` is repository-level automated testing, not a browser build, visual test or production deployment.
 
-- Rendered the home page, subjects list, all five subject pages, representative unit routes, PYQ index and filters, four representative paper routes, practice, bookmarks, settings and assistant route.
-- Subject content loaded: CST201 (5 units / 18 topics), CST203 (5 / 20), CST205 (4 / 20), CST207 (5 / 18), CST209 (4 / 20).
-- Existing Q&A counts checked for each subject (81, 72, 65, 82, 66 respectively); 28 PYQ paper entries and 87 quiz questions loaded.
-- Quiz answer selection and a correct-answer score of 1 were checked; Q&A disclosure, stored PYQ answer reveal, previous/next topic navigation and table rendering were checked.
-- Topic completion and bookmarks were written to the existing `pcst_` localStorage namespace, exposed in the saved list, and an unsave action was checked.
-- Direct topic-anchor and previous/next topic routes, persisted theme switching, topic search, source-supported PYQ year filter and dashboard-derived progress/recent activity checked.
-- Offline assistant retrieved the AVL tree syllabus topic, and clear-conversation behavior was checked without configuring an external provider.
-- Worker simulation checked cache versioning, preservation of sibling/unrelated caches, `/polycst/` exclusion, update activation message, offline navigation shell, no HTML fallback for missing JS, and no caching of HTTP 404 responses.
-- Static deployment file references, relative manifest start/scope and service-worker cache namespace checked.
+## Feature-specific verification
 
-## Failed and corrected checks
+- **Identity:** branded HTML shell and titles, About/footer/home, project banner, SVG identity directions, 3SN manifest and app icons; exact tagline and exact Live Demo URL are regression-checked.
+- **Compatibility:** keeps `pcst_*` storage keys, `window.PolyCST` integration and `polycst-root-` worker-cache prefix. Cache version advances to `v3`; prior namespaced caches are cleaned by the existing app-owned activation routine and localStorage is untouched. `assets/polycst-icon.svg` remains a Nexus-branded compatibility alias.
+- **Assistant:** starts collapsed in the UI; accessible title/controls, local-vs-user-configured provider status, context, suggested prompts, retrieval, copy, loading/errors and confirmed clear are retained or clarified. Default answer source is local syllabus/Q&A retrieval; optional user keys still go directly to the configured provider from the browser and are not secure secrets.
+- **Video guide:** derives course/unit/topic entries only from the five repository datasets. Search, subject/unit filters, saved searches and recent history use local browser storage. Links are labeled YouTube searches; no video ID, channel, duration, thumbnail or verification claim is fabricated.
+- **Print/PDF:** contextual controls select topic notes, unit notes/Q&A, actual paper content, and actual quiz review. A print header adds 3SN, title and current date/time; print styles suppress navigation and controls, display existing Q&A discussions, preserve selectable text, wrap code/tables, and request A4/page numbering where supported. Automated tests exercise the target selection and header hooks only; actual browser pagination/output still requires inspection.
+- **Install:** dashboard action calls the native prompt when supported and gives browser-menu guidance otherwise. Real browser/OS installability is not asserted by jsdom.
+- **Academic data:** smoke suite observed five subjects, 23 syllabus units combined, 96 topics, 366 unit-level Q&A entries, 28 paper records and 87 quiz items; no course data files were changed.
 
-- The original smoke test expected network-served scripts at `localhost:8080` and failed when run directly without starting a server. The test now inlines repository scripts into jsdom for deterministic local tests. It passes as `npm test` without a server.
-- An initial theme persistence assertion compared a JSON-serialized localStorage value to an unquoted string. The assertion was corrected to parse the stored JSON and passes.
-- Initial static smoke execution before these test fixes is not counted as a product pass; final test results are the runs after the fixes.
+## Screenshot status
 
-## Devices, browsers and tests not performed
-
-- **Browsers tested:** none. jsdom emulates DOM behavior; it is not a browser engine.
-- **Physical devices tested:** none. No 320–480 px device, tablet, mobile landscape, touch, keyboard-only, screen-reader, or high-contrast browser testing was possible.
-- **Screenshots:** not captured; the environment has no browser binary or screenshot automation utility. See [`screenshots/README.md`](screenshots/README.md) for the exact capture checklist.
-- **PWA:** service-worker logic was simulated in Node. No real install prompt, live HTTP cache, airplane-mode cold start, old-browser worker migration, push/update race, or Android/iOS home-screen installation was verified.
-- **Live Pages:** not inspected from a browser during local QA. Production deployment status is not inferred from local tests.
-- **Accessibility:** semantic control updates and keyboard-relevant behavior are covered by code review and DOM tests only; no automated accessibility scanner or assistive technology test was run.
-- **Security/provider:** no API key or external AI provider request was used. Provider network/CORS/quota failure behavior was reviewed in source but not exercised against a live provider.
-- **Architecture:** no Vite build or second `/polycst/` app smoke test applies because neither app/framework exists in the inspected branch. The worker explicitly avoids that child path in case it is introduced later.
-
-## Remaining risks
-
-- Pages API reports branch `main`, path `/`, HTTPS enabled, and status `built`; root-relative assets match this deployment source. The latest observed built-in Pages run predates this PR. The live site was not opened in a browser and this branch was not deployed.
-- The full view requires manual cross-browser layout, keyboard, screen-reader, 320 px, tablet, landscape and dark-mode validation.
-- PWA installability and offline behavior need real-browser/device verification. The SVG source plus PNG app icons are present, but platform-specific acceptance is untested.
-- Existing syllabus/PYQ academic material was preserved, not source-verified against board PDFs in this update.
-- Provider keys saved by a user in browser localStorage are not secure; a server-side provider proxy is needed for production secret handling.
-- GitHub Pages production deployment was not triggered; a PR does not deploy when publishing is tied to `main`.
-
-## GitHub workflow/permission status
-
-There is no custom workflow file in the checked-out source. No Actions workflow file was edited or pushed, so an Actions workflow-write permission check was not needed. The Pages settings and latest build were queried with `gh`; see the post-merge audit below. The requested repository description/topics update was attempted with `gh repo edit`, but GitHub returned HTTP 403 `Resource not accessible by integration`; no repository metadata was changed.
-
-## Post-merge deployment audit (2026-12-14)
-
-- PR #2 (`Upgrade CST Learning Hub UI, PWA and Documentation`) is **already merged** into `main` at `c03b1e49b5c1558d9f4ced8d148180cddf3a8d8f`.
-- The current Pages configuration is `legacy`, source `main` / repository root, HTTPS on, status `built`.
-- The latest Pages build record is still commit `15eef8c3a808c0bee17cd5415115813f07a7b8ba` from 2026-12-13, not the current `main` commit from 2026-12-14. GitHub has no Pages build recorded for the merged redesign commit. That stale published build is the concrete deployment gap behind the unchanged production URL.
-- The current Arena branch started at the same commit as `main`; its initial diff against `main` was empty. This follow-up adds the README demo badge/fallback, a static link check, and this deployment-audit note.
-- No uploaded ZIP was present in the checkout or available workspace paths (`/mnt/data` is absent), so comparison of an uploaded archive was not possible.
-- The merged PR cannot be amended with this branch's README change. A separate, narrowly scoped follow-up PR #3 was opened for the README/demo-link and deployment-audit changes; it does not duplicate the already-merged redesign work. No Pages rebuild or deployment was triggered because approval was explicitly withheld.
+No app-state screenshots are included or claimed. The SVG identity comparison is a design document, not a screenshot of the application. See [`docs/screenshots/README.md`](screenshots/README.md) for genuine browser/device capture targets and the remaining visual/PDF QA checklist.

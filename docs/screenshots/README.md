@@ -1,22 +1,26 @@
 # Genuine screenshot capture checklist
 
-Screenshots are intentionally not fabricated. The implementation sandbox did not provide Chromium, Chrome, Firefox, Playwright, or another browser screenshot capture utility. Capture these files from the actual served app before presenting them as product screenshots:
+Screenshots must come from the running 3rdSem Nexus app in a real browser. **No generated mockups, recreated UI, or fabricated screenshots.** The current workspace has no Chromium/Chrome/Firefox binary or Playwright/Puppeteer installation, so the screenshots below are not present and no visual/device QA is claimed.
 
-- [ ] `desktop-dashboard.png` — `/3rd-sem-CST/`, 1440 × 1000, light theme
-- [ ] `desktop-subjects.png` — `#/subjects`, 1440 × 1000
-- [ ] `desktop-learning.png` — one real unit route with a topic expanded, 1440 × 1000
-- [ ] `desktop-pyq.png` — `#/pyq`, with a genuine subject/year filter selected
-- [ ] `desktop-quiz.png` — a quiz question with actual answer feedback
-- [ ] `mobile-dashboard.png` — home dashboard, 390 × 844 portrait
-- [ ] `mobile-subjects.png` — subject list, 390 × 844 portrait
-- [ ] `mobile-ai-assistant.png` — assistant open with a real syllabus retrieval answer, 390 × 844
-- [ ] `dark-mode.png` — dashboard or learning page in dark mode, 1440 × 1000
+## Capture targets
 
-## Capture steps
+- [ ] `desktop-dashboard.png` — home, 1440 × 1000, light theme; show install and Live Demo CTAs.
+- [ ] `desktop-subjects.png` — `#/subjects`, 1440 × 1000.
+- [ ] `desktop-learning.png` — a real unit route with a topic expanded and its PDF action visible.
+- [ ] `desktop-pyq.png` — real paper in its contextual page; capture the browser print preview separately only if genuinely generated.
+- [ ] `desktop-videos.png` — actual subject/unit filters and labeled topic-based YouTube search results.
+- [ ] `desktop-chat-collapsed.png` — FAB and tooltip focus state at bottom right.
+- [ ] `desktop-chat-open.png` — actual offline retrieval answer and visible local-assistant status.
+- [ ] `mobile-dashboard-390.png` — home, 390 × 844 portrait.
+- [ ] `mobile-chat-open-390.png` — assistant drawer and real response, 390 × 844 portrait.
+- [ ] `mobile-video-guide-390.png` — course/unit/topic filters, 390 × 844 portrait.
+- [ ] `mobile-nav-320.png` — navigation and FAB at the narrow 320 px viewport.
+- [ ] `dark-mode.png` — real app route in dark mode.
 
-1. Install the locked development dependencies and run `npm run build && npm test`.
-2. Serve the repository root over HTTP (`python3 -m http.server 8080`) and open the app at the exact repository prefix in a browser or local test server that maps it to `/3rd-sem-CST/`.
-3. Verify each page is fully rendered, correct at the named viewport, and has no console errors before capture.
-4. Use the browser's screenshot tool/device emulation (not a recreated HTML mockup). Keep browser chrome out of the image unless documenting installation behavior.
-5. Save the original PNGs in this directory, use the exact filenames above and link them from the README gallery only after review.
-6. Check mobile portrait and landscape screenshots for clipping, keyboard overlap, safe-area spacing and horizontal overflow.
+## Capture procedure
+
+1. Run `npm ci`, then `npm run check`.
+2. Serve the repository root over HTTP with `python3 -m http.server 8080` and open the app at its repository base path where possible.
+3. Use browser device emulation or actual devices at 320/360/390/430 px, plus tablet and desktop. Check for horizontal overflow, drawer/nav overlap, safe-area/keyboard overlap, focus visibility and console errors.
+4. For actual PDF QA, use the browser print dialog → **Save as PDF**, then inspect text selection, headings, code/table wrapping and page breaks. Do not substitute a fabricated preview image.
+5. Capture only the real rendered page. Save reviewed original PNGs here and use the exact filenames above; do not include unreviewed or sample-generated images.

@@ -1,13 +1,13 @@
-/* PolyCST root app worker. Cache ownership is deliberately application-local. */
+/* 3rdSem Nexus root app worker; historic cache namespace retained for compatibility. */
 const APP_BASE = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = 'polycst-root-';
 const LEGACY_CACHE_NAME = 'polycst-v1';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_NAME = CACHE_PREFIX + 'v3';
 const APP_ASSETS = [
-  './', './index.html', './css/styles.css', './css/design-system.css', './js/app.js', './js/assistant.js',
+  './', './index.html', './css/styles.css', './css/design-system.css', './css/nexus-upgrade.css', './js/app.js', './js/assistant.js',
   './data/syllabus.js', './data/cst201.js', './data/cst203.js', './data/cst205.js',
   './data/cst207.js', './data/cst209.js', './data/pyq.js', './data/quiz.js',
-  './manifest.json', './assets/polycst-icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png'
+  './manifest.json', './assets/3sn-icon.svg', './assets/polycst-icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/maskable-512.png', './assets/apple-touch-icon.png'
 ];
 const inScope = url => url.origin === self.location.origin && url.pathname.startsWith(APP_BASE);
 const isSiblingApp = url => url.pathname === APP_BASE + 'polycst' || url.pathname.startsWith(APP_BASE + 'polycst/');

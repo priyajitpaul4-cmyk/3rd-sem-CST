@@ -1,8 +1,8 @@
 {
-  "name": "polycst-learning-hub",
+  "name": "3rdsem-nexus",
   "version": "1.0.0",
   "private": true,
-  "description": "An offline-friendly learning hub for West Bengal Polytechnic third-semester CST students.",
+  "description": "Your Complete Semester Learning Companion for West Bengal Polytechnic CST Semester III",
   "scripts": {
     "build": "node test/build-check.js",
     "test": "node test/smoke.js && node test/sw-smoke.js",

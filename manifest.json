@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "PolyCST — CST Learning Hub",
-  "short_name": "PolyCST",
-  "description": "An offline-friendly learning hub for West Bengal Polytechnic third-semester Computer Science and Technology students.",
+  "name": "3rdSem Nexus \u2014 Your Complete Semester Learning Companion",
+  "short_name": "3SN",
+  "description": "Your Complete Semester Learning Companion for West Bengal Polytechnic CST Semester III.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,9 +10,28 @@
   "background_color": "#F3F7FC",
   "theme_color": "#183B66",
   "lang": "en",
-  "categories": ["education", "reference"],
+  "categories": [
+    "education",
+    "reference"
+  ],
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

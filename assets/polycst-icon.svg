@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="104" fill="#183B66"/>
-  <path d="M126 152h150c76 0 117 36 117 101s-41 101-117 101h-56v54h-94V152zm94 74v54h54c18 0 27-9 27-27s-9-27-27-27h-54z" fill="#fff"/>
-  <circle cx="362" cy="365" r="27" fill="#61C2E4"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t"><title id="t">3rdSem Nexus — Nexus Network identity</title><circle cx="64" cy="64" r="62" fill="#101f5c"/><path d="M35 40 64 27 93 40 64 53Z" fill="none" stroke="#13b8d5" stroke-width="5" stroke-linejoin="round"/><path d="M45 46v15q19 16 38 0V46M35 41l-8 4 8 4" fill="none" stroke="#d7f8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M91 41v19" stroke="#d7f8ff" stroke-width="3.5" stroke-linecap="round"/><circle cx="91" cy="64" r="3.3" fill="#13b8d5"/><path d="M42 78 56 70 70 78 84 70" fill="none" stroke="#13b8d5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="78" r="3.2" fill="#d7f8ff"/><circle cx="56" cy="70" r="3.2" fill="#13b8d5"/><circle cx="70" cy="78" r="3.2" fill="#d7f8ff"/><circle cx="84" cy="70" r="3.2" fill="#13b8d5"/></svg>
