@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" role="img" aria-labelledby="title desc">
+  <title id="title">PolyCST — CST Learning Hub</title>
+  <desc id="desc">A calm navy-blue banner for a West Bengal Polytechnic learning platform.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b4b"/><stop offset="1" stop-color="#234f7f"/></linearGradient><linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#67c7e8"/><stop offset="1" stop-color="#c4e7f5"/></linearGradient></defs>
+  <rect width="1440" height="420" rx="28" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".12"><circle cx="1215" cy="208" r="166"/><circle cx="1215" cy="208" r="126"/><circle cx="1215" cy="208" r="86"/><path d="M1030 208h370M1215 23v370"/></g>
+  <circle cx="1100" cy="98" r="9" fill="#67c7e8"/><circle cx="1312" cy="294" r="7" fill="#fff" fill-opacity=".8"/>
+  <rect x="86" y="83" width="58" height="58" rx="15" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".3"/><path d="M103 98h25c12 0 19 7 19 17s-7 17-19 17h-9v9h-16zm16 9v9h9c3 0 5-2 5-5s-2-4-5-4z" fill="#fff"/>
+  <text x="86" y="211" fill="#fff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="58" font-weight="700" letter-spacing="-2">PolyCST Learning Hub</text>
+  <text x="89" y="260" fill="#d5e5f4" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="23">A focused study companion for West Bengal Polytechnic CST · Semester III</text>
+  <rect x="89" y="305" width="68" height="4" rx="2" fill="url(#line)"/>
+  <text x="89" y="347" fill="#b6cee3" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" letter-spacing="2">SYLLABUS  ·  PRACTICE  ·  PYQ  ·  OFFLINE-FIRST</text>
+</svg>

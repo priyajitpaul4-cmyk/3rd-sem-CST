@@ -4,7 +4,13 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Inline repository scripts for a deterministic jsdom run without a web server.
+html = html.replace(/<link[^>]+href="css\/(?:styles|design-system)\.css"[^>]*>/g, '');
+html = html.replace(/<script src="([^"]+)"[^>]*><\/script>/g, (_, src) => {
+  const file = path.join(root, src);
+  return fs.existsSync(file) ? `<script>\n${fs.readFileSync(file, 'utf8')}\n</script>` : '';
+});
 
 const errors = [];
 const dom = new JSDOM(html, {
@@ -17,6 +23,7 @@ const dom = new JSDOM(html, {
       return { matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} };
     };
     window.scrollTo = () => {};
+    window.HTMLElement.prototype.scrollIntoView = function () {};
     window.addEventListener('error', e => errors.push('window error: ' + e.message));
   }
 });
@@ -84,10 +91,14 @@ function bad(content, label) {
   if (quizBtn) {
     quizBtn.click(); await wait(120);
     snap('quiz started');
-    // answer first question wrongly/rightly
-    const choice = d.querySelector('#qChoices .choice');
-    if (choice) { choice.click(); await wait(80); snap('quiz answered'); }
-    else { fails++; console.log('✖ no quiz choices rendered'); }
+    // Select the known correct option for the first rendered question.
+    const choices = d.querySelector('#qChoices');
+    const questionText = choices && choices.previousElementSibling.textContent.trim();
+    const question = (w.QUIZ.CST201 || []).find(q => q.q.replace(/`/g, '') === questionText);
+    const correct = question && d.querySelector(`#qChoices .choice[data-c="${question.ans}"]`);
+    if (correct) { correct.click(); await wait(80); snap('quiz answered');
+      if (d.querySelector('#qNext') && !d.querySelector('#qNext').disabled) { d.querySelector('#qNext').click(); await wait(80); if (!d.querySelector('.quiz-top').textContent.includes('Score: 1')) { fails++; console.log('✖ quiz score calculation'); } else console.log('✔ quiz correct-answer score calculated'); }
+    } else { fails++; console.log('✖ could not identify the correct quiz answer'); }
   } else { fails++; console.log('✖ no quiz button'); }
 
   // QA toggle on a unit page
@@ -96,13 +107,76 @@ function bad(content, label) {
   if (qa) { qa.click(); await wait(60); console.log('✔ QA toggle clicked'); }
   else { fails++; console.log('✖ no QA cards'); }
 
+  // PYQ dataset answer is available on demand and announced accessibly.
+  await go('#/paper/dec2017-c');
+  const answerButton = d.querySelector('[data-pyq-answer]');
+  if (answerButton) { answerButton.click(); const answerPanel = d.getElementById(answerButton.dataset.pyqAnswer);
+    if (answerPanel.hidden || answerButton.getAttribute('aria-expanded') !== 'true') { fails++; console.log('✖ PYQ stored answer reveal'); }
+    else console.log('✔ PYQ answer reveal toggle');
+  } else { fails++; console.log('✖ PYQ answer reveal controls missing'); }
+
   // table render check
   await go('#/unit/CST201/u1');
   const tbl = d.querySelector('.content-table');
   console.log(tbl ? '✔ table rendered' : (console.log('✖ content-table missing'), fails++));
 
+  // Topic completion and bookmarks survive route renders in the existing localStorage namespace.
+  await go('#/unit/CST201/u1');
+  const savedId = d.querySelector('[data-bookmark]') && d.querySelector('[data-bookmark]').dataset.bookmark;
+  const topicDone = d.querySelector('[data-topic-done]');
+  if (savedId && topicDone) {
+    d.querySelector('[data-bookmark]').click(); topicDone.click();
+    const saved = JSON.parse(w.localStorage.getItem('pcst_bm') || '[]');
+    const done = JSON.parse(w.localStorage.getItem('pcst_topicDone') || '{}');
+    if (!saved.includes(savedId) || !done[savedId]) { fails++; console.log('✖ bookmark/topic progress persistence'); }
+    else console.log('✔ bookmark and topic progress persisted');
+    await go('#/bookmarks');
+    if (!d.querySelector('.saved-topic-link')) { fails++; console.log('✖ saved topic is accessible from bookmarks'); }
+    else console.log('✔ saved topic appears in saved list');
+    d.querySelector('[data-unbm]').click();
+    if ((JSON.parse(w.localStorage.getItem('pcst_bm') || '[]')).includes(savedId)) { fails++; console.log('✖ unsave topic'); }
+    else console.log('✔ topic can be unsaved');
+  } else { fails++; console.log('✖ topic bookmark/progress controls missing'); }
+
+  // Adjacent topic links, direct anchor route, theme persistence and search.
+  await go('#/unit/CST201/u1#topic-c1u1t1');
+  const nextTopicLink = d.querySelector('#topic-c1u1t1 .topic-next');
+  if (!nextTopicLink) { fails++; console.log('✖ next-topic navigation control'); }
+  else { nextTopicLink.click(); await wait(140); if (!d.querySelector('details.topic[open]')) { fails++; console.log('✖ next-topic route opens destination'); } else console.log('✔ previous/next topic navigation'); }
+  await go('#/unit/CST201/u1#topic-c1u1t1');
+  if (!d.querySelector('#topic-c1u1t1[open]')) { fails++; console.log('✖ direct topic anchor route'); }
+  else console.log('✔ direct topic anchor route');
+  const initialTheme = d.documentElement.dataset.theme;
+  d.querySelector('#btnTheme').click();
+  if (d.documentElement.dataset.theme === initialTheme || JSON.parse(w.localStorage.getItem('pcst_theme')) !== d.documentElement.dataset.theme) { fails++; console.log('✖ theme toggle/persistence'); }
+  else console.log('✔ theme toggle persists');
+  d.querySelector('#btnSearch').click(); d.querySelector('#searchInput').value = 'AVL tree';
+  d.querySelector('#searchInput').dispatchEvent(new w.Event('input', { bubbles: true }));
+  if (!d.querySelector('.sr-item')) { fails++; console.log('✖ search results'); } else console.log('✔ topic search returns results');
+  d.querySelector('#btnSearchClose').click();
+
+  // PYQ year filter is keyboard-operable and filters the paper list.
+  await go('#/pyq');
+  const year = Array.from(d.querySelectorAll('[data-pf="year"]')).find(b => b.dataset.v === 'Dec 2017');
+  if (!year) { fails++; console.log('✖ PYQ year filter missing'); }
+  else { year.click(); if (!d.querySelector('.paper-card')) { fails++; console.log('✖ PYQ year filter result'); } else console.log('✔ PYQ year filter works'); }
+
+  // Built-in assistant retrieval and clear-chat behavior (no external provider/key).
+  await go('#/assistant');
+  if (!d.querySelector('#chatPanel') || d.querySelector('#chatPanel').hidden) { fails++; console.log('✖ assistant panel opens from route'); }
+  await w.Assistant.send('AVL tree');
+  const lastAnswer = d.querySelector('#chatBody .msg.bot:last-child');
+  if (!lastAnswer || !/AVL|balanced/i.test(lastAnswer.textContent)) { fails++; console.log('✖ offline assistant syllabus retrieval'); }
+  else console.log('✔ offline assistant retrieves syllabus topic');
+  d.querySelector('#chatClear').click();
+  if (d.querySelectorAll('#chatBody .msg').length !== 1) { fails++; console.log('✖ clear conversation control'); }
+  else console.log('✔ clear conversation control');
+
   // search index
   await go('#/');
+  const progressBar = d.querySelector('[aria-label="Topics completed"]');
+  if (!progressBar || progressBar.getAttribute('aria-valuenow') !== '1' || !d.querySelector('.activity-row')) { fails++; console.log('✖ dashboard shows persisted calculated progress and activity'); }
+  else console.log('✔ dashboard progress and recent activity are calculated from saved study actions');
   const idx = w.buildSearchIndex ? w.buildSearchIndex() : (w.window && w.window._sidx);
   console.log('search index:', w._sidx ? w._sidx.length + ' entries' : 'built lazily (ok)');
 

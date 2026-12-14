@@ -1,0 +1,14 @@
+{
+  "name": "polycst-learning-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An offline-friendly learning hub for West Bengal Polytechnic third-semester CST students.",
+  "scripts": {
+    "build": "node test/build-check.js",
+    "test": "node test/smoke.js && node test/sw-smoke.js",
+    "check": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
