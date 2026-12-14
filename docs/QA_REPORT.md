@@ -2,7 +2,9 @@
 
 **Date:** 2026-12-14 UTC
 
-**Branch under test:** `arena/d072d7d4-3rd-sem-cst`
+**Original redesign QA branch:** `arena/d072d7d4-3rd-sem-cst`
+
+**Current README follow-up branch:** `arena/4ec9ba96-3rd-sem-cst`
 
 **Application:** the existing static PolyCST SPA at the repository root.
 
@@ -21,6 +23,7 @@
 | `npm audit --omit=optional` | Passed — 0 vulnerabilities |
 | HTTP smoke of root, CSS, JS, subject data, manifest, worker and icon via local static server | Passed — all returned HTTP 200 |
 | `gh pr checks 2 --repo priyajitpaul4-cmyk/3rd-sem-CST` | No checks reported for the PR branch |
+| `gh pr checks 3 --repo priyajitpaul4-cmyk/3rd-sem-CST` | No checks reported for the follow-up PR branch |
 | `gh api repos/priyajitpaul4-cmyk/3rd-sem-CST/pages` | Passed — Pages configured for `main` `/`, HTTPS on, status `built` |
 | `gh workflow list --repo priyajitpaul4-cmyk/3rd-sem-CST` | Passed — GitHub Pages `pages-build-deployment` workflow listed; no custom workflow file in checkout |
 | `gh run list --repo priyajitpaul4-cmyk/3rd-sem-CST --workflow pages-build-deployment --limit 5` | Passed — most recent observed run succeeded before this work; not this branch's deployment |
@@ -74,4 +77,4 @@ There is no custom workflow file in the checked-out source. No Actions workflow 
 - The latest Pages build record is still commit `15eef8c3a808c0bee17cd5415115813f07a7b8ba` from 2026-12-13, not the current `main` commit from 2026-12-14. GitHub has no Pages build recorded for the merged redesign commit. That stale published build is the concrete deployment gap behind the unchanged production URL.
 - The current Arena branch started at the same commit as `main`; its initial diff against `main` was empty. This follow-up adds the README demo badge/fallback, a static link check, and this deployment-audit note.
 - No uploaded ZIP was present in the checkout or available workspace paths (`/mnt/data` is absent), so comparison of an uploaded archive was not possible.
-- The merged PR cannot be amended with this branch's README change. No duplicate PR was opened, and no Pages rebuild or deployment was triggered because approval was explicitly withheld.
+- The merged PR cannot be amended with this branch's README change. A separate, narrowly scoped follow-up PR #3 was opened for the README/demo-link and deployment-audit changes; it does not duplicate the already-merged redesign work. No Pages rebuild or deployment was triggered because approval was explicitly withheld.
