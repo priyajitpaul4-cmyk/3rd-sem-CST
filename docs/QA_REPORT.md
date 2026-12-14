@@ -18,7 +18,9 @@
 | `npm run build` | Passed — static deploy payload/path check (not a bundler build) |
 | `npm test` | Passed — SPA/jsdom and service-worker simulation tests |
 | `npm run check` | Passed — static build validation and full test suite |
-| `npm audit --omit=optional` | Passed — 0 vulnerabilities
+| `npm audit --omit=optional` | Passed — 0 vulnerabilities |
+| HTTP smoke of root, CSS, JS, subject data, manifest, worker and icon via local static server | Passed — all returned HTTP 200 |
+| `gh pr checks 2 --repo priyajitpaul4-cmyk/3rd-sem-CST` | No checks reported for the PR branch |
 | `gh api repos/priyajitpaul4-cmyk/3rd-sem-CST/pages` | Passed — Pages configured for `main` `/`, HTTPS on, status `built` |
 | `gh workflow list --repo priyajitpaul4-cmyk/3rd-sem-CST` | Passed — GitHub Pages `pages-build-deployment` workflow listed; no custom workflow file in checkout |
 | `gh run list --repo priyajitpaul4-cmyk/3rd-sem-CST --workflow pages-build-deployment --limit 5` | Passed — most recent observed run succeeded before this work; not this branch's deployment |
@@ -30,7 +32,7 @@
 - Existing Q&A counts checked for each subject (81, 72, 65, 82, 66 respectively); 28 PYQ paper entries and 87 quiz questions loaded.
 - Quiz answer selection and a correct-answer score of 1 were checked; Q&A disclosure, stored PYQ answer reveal, previous/next topic navigation and table rendering were checked.
 - Topic completion and bookmarks were written to the existing `pcst_` localStorage namespace, exposed in the saved list, and an unsave action was checked.
-- Direct topic-anchor route, persisted theme switching, topic search and a source-supported PYQ year filter checked.
+- Direct topic-anchor and previous/next topic routes, persisted theme switching, topic search, source-supported PYQ year filter and dashboard-derived progress/recent activity checked.
 - Offline assistant retrieved the AVL tree syllabus topic, and clear-conversation behavior was checked without configuring an external provider.
 - Worker simulation checked cache versioning, preservation of sibling/unrelated caches, `/polycst/` exclusion, update activation message, offline navigation shell, no HTML fallback for missing JS, and no caching of HTTP 404 responses.
 - Static deployment file references, relative manifest start/scope and service-worker cache namespace checked.
