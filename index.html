@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PolyCST 3rd Sem — Syllabus, PYQ & AI Assistant</title>
+<title>PolyCST — CST Learning Hub</title>
 <meta name="description" content="Complete 3rd Semester West Bengal Polytechnic Computer Science & Technology study companion: full syllabus topic-wise explanations, chapter-end important Q&A, previous year questions, revision quiz and an AI assistant with animated/YouTube video finder.">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#183B66">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>3</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>3</text></svg>">
+<link rel="icon" href="assets/polycst-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/design-system.css">
 </head>
 <body>
 <div id="splash" class="splash">
@@ -26,12 +27,12 @@
     <span class="brand-text">PolyCST <b>3rd Sem</b></span>
   </a>
   <div class="topbar-actions">
-    <button class="icon-btn" id="btnSearch" aria-label="Search">🔍</button>
-    <button class="icon-btn" id="btnTheme" aria-label="Toggle theme">🌙</button>
+    <button class="icon-btn" id="btnSearch" aria-label="Search">⌕</button>
+    <button class="icon-btn" id="btnTheme" aria-label="Switch to dark theme">☾</button>
   </div>
 </header>
 
-<div class="search-overlay" id="searchOverlay" hidden>
+<div class="search-overlay" id="searchOverlay" role="region" aria-label="Search" hidden>
   <div class="search-box">
     <input type="search" id="searchInput" placeholder="Search topics, questions, PYQ…" autocomplete="off">
     <button class="icon-btn" id="btnSearchClose" aria-label="Close">✕</button>
@@ -41,49 +42,51 @@
 
 <div class="layout">
   <nav class="sidenav" aria-label="Main">
-    <a href="#/" data-nav="home"><span>🏠</span>Home</a>
-    <a href="#/subjects" data-nav="subjects"><span>📚</span>Subjects</a>
-    <a href="#/pyq" data-nav="pyq"><span>📝</span>PYQ Papers</a>
-    <a href="#/practice" data-nav="practice"><span>🎯</span>Practice</a>
-    <a href="#/assistant" data-nav="assistant"><span>🤖</span>AI Assistant</a>
-    <a href="#/bookmarks" data-nav="bookmarks"><span>🔖</span>Saved</a>
-    <a href="#/about" data-nav="about"><span>ℹ️</span>About & Settings</a>
+    <a href="#/" data-nav="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Home</a>
+    <a href="#/subjects" data-nav="subjects"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zm0 0V21m4-14h8m-8 4h8"/></svg></span>Subjects</a>
+    <a href="#/pyq" data-nav="pyq"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 13h8m-8 4h8"/></svg></span>PYQ Papers</a>
+    <a href="#/practice" data-nav="practice"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>Practice</a>
+    <a href="#/assistant" data-nav="assistant"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6"/></svg></span>AI Assistant</a>
+    <a href="#/bookmarks" data-nav="bookmarks"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></span>Saved</a>
+    <a href="#/about" data-nav="about"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>About & Settings</a>
   </nav>
 
-  <main id="app" class="content" tabindex="-1"></main>
+  <main id="app" class="content" tabindex="-1" aria-live="polite"></main>
 </div>
 
 <nav class="bottomnav" aria-label="Main">
-  <a href="#/" data-nav="home"><span class="bn-i">🏠</span><span class="bn-t">Home</span></a>
-  <a href="#/subjects" data-nav="subjects"><span class="bn-i">📚</span><span class="bn-t">Subjects</span></a>
-  <a href="#/pyq" data-nav="pyq"><span class="bn-i">📝</span><span class="bn-t">PYQ</span></a>
-  <a href="#/practice" data-nav="practice"><span class="bn-i">🎯</span><span class="bn-t">Quiz</span></a>
-  <a href="#/assistant" data-nav="assistant"><span class="bn-i">🤖</span><span class="bn-t">AI</span></a>
+  <a href="#/" data-nav="home"><span class="bn-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="bn-t">Home</span></a>
+  <a href="#/subjects" data-nav="subjects"><span class="bn-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zm0 0V21m4-14h8m-8 4h8"/></svg></span><span class="bn-t">Subjects</span></a>
+  <a href="#/pyq" data-nav="pyq"><span class="bn-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 13h8m-8 4h8"/></svg></span><span class="bn-t">PYQ</span></a>
+  <a href="#/practice" data-nav="practice"><span class="bn-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="bn-t">Quiz</span></a>
+  <a href="#/assistant" data-nav="assistant"><span class="bn-i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6"/></svg></span><span class="bn-t">AI</span></a>
 </nav>
 
 <!-- AI Assistant docked chat -->
-<div class="chat-fab" id="chatFab" title="Ask AI">🤖</div>
-<div class="chat-panel" id="chatPanel" hidden>
+<button class="chat-fab" id="chatFab" type="button" title="Ask study assistant" aria-label="Open study assistant">✳</button>
+<section class="chat-panel" id="chatPanel" aria-label="AI study assistant" hidden>
   <div class="chat-head">
     <div class="chat-title">
       <span class="chat-ava">🤖</span>
       <div><b>AI Study Assistant</b><small id="chatContextLabel">Full syllabus context</small></div>
     </div>
     <div class="chat-head-actions">
-      <button class="icon-btn" id="chatCtxBtn" title="Change context">🎯</button>
-      <button class="icon-btn" id="chatClose" aria-label="Close chat">✕</button>
+      <button class="icon-btn" id="chatCtxBtn" type="button" title="Change study context" aria-label="Change study context">◎</button>
+      <button class="icon-btn" id="chatCopy" type="button" title="Copy latest answer" aria-label="Copy latest answer">⧉</button>
+      <button class="icon-btn" id="chatClear" type="button" title="Clear conversation" aria-label="Clear conversation">⌫</button>
+      <button class="icon-btn" id="chatClose" type="button" aria-label="Close chat">×</button>
     </div>
   </div>
   <div class="chat-ctx-menu" id="chatCtxMenu" hidden></div>
-  <div class="chat-body" id="chatBody"></div>
+  <div class="chat-body" id="chatBody" role="log" aria-live="polite" aria-relevant="additions"></div>
   <div class="chat-suggest" id="chatSuggest"></div>
   <form class="chat-input" id="chatForm">
-    <input type="text" id="chatText" placeholder="Ask any topic… e.g. explain AVL tree" autocomplete="off">
+    <input type="text" id="chatText" aria-label="Ask a study question" placeholder="Ask any topic… e.g. explain AVL tree" autocomplete="off">
     <button type="submit" aria-label="Send">➤</button>
   </form>
-</div>
+</section>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="data/syllabus.js"></script>
 <script src="data/cst201.js"></script>
@@ -97,7 +100,24 @@
 <script src="js/app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(registration => {
+      registration.update().catch(() => {});
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        if (worker) worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            const notice = document.createElement('div');
+            notice.className = 'update-notice'; notice.setAttribute('role', 'status');
+            notice.innerHTML = '<span>A new version is ready.</span><button type="button">Refresh</button>';
+            notice.querySelector('button').addEventListener('click', () => worker.postMessage({ type: 'SKIP_WAITING' }));
+            document.body.appendChild(notice);
+          }
+        });
+      });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
+  });
 }
 </script>
 </body>
