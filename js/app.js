@@ -28,6 +28,24 @@
     set(k, v) { try { localStorage.setItem('pcst_' + k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  const allTopicKeys = () => THEORY.flatMap(code => {
+    const co = getCourse(code);
+    return co.units.flatMap(unit => unit.topics.map(topic => topicKey(code, unit.id, topic.id)));
+  });
+  const allTopics = () => allTopicKeys().length;
+  const topicKey = (code, unitId, topicId) => `${code}/${unitId}/${topicId}`;
+  function recordActivity(item) {
+    const history = store.get('activity', []);
+    history.unshift(Object.assign({ at: Date.now() }, item));
+    store.set('activity', history.slice(0, 12));
+  }
+  const localDayKey = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  function completedToday() {
+    const day = localDayKey(new Date());
+    const done = store.get('topicDone', {});
+    return new Set(store.get('activity', []).filter(a => a.type === 'topic' && done[a.id] && localDayKey(new Date(a.at)) === day).map(a => a.id)).size;
+  }
+
   function toast(msg) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 2200);
@@ -69,95 +87,106 @@
     if (qa.year) meta.push(`<span class="tag">${esc(qa.year)}</span>`);
     if (qa.type) meta.push(`<span class="tag cyan">${esc(qa.type)}</span>`);
     return `<div class="qa-card" data-qa>
-      <div class="q"><span class="q-no">Q${idx + 1}</span>
+      <button class="q" type="button" aria-expanded="false"><span class="q-no">Q${idx + 1}</span>
         <span class="q-text">${md(qa.q)}<span class="q-meta">${meta.join('')}</span></span>
-        <span class="toggle">View ▸</span></div>
+        <span class="toggle">View ▸</span></button>
       <div class="a"><div class="ans-label">ANSWER — DISCUSSION</div>
         ${a.map(p => md(p)).join('')}</div>
     </div>`;
   }
 
-  function topicHTML(t, code, unitId) {
+  function topicHTML(t, code, unitId, topics, index) {
     const vid = t.video || t.title;
     const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(vid + ' animation tutorial');
     const bmId = code + '/' + unitId + '/' + t.id;
     const saved = store.get('bm', []).includes(bmId);
+    const completed = !!store.get('topicDone', {})[bmId];
+    const prev = topics[index - 1], next = topics[index + 1];
     return `<details class="topic" id="topic-${esc(t.id)}" data-topic="${esc(t.id)}">
       <summary><span class="t-ico">📖</span><h3>${esc(t.title)}</h3><span class="caret">▶</span></summary>
       <div class="t-body">${renderBody(t.body)}</div>
       <div class="t-actions">
         <a class="btn" href="${yt}" target="_blank" rel="noopener">🎬 Animated / YouTube videos</a>
         <button class="btn" data-ask-topic="${esc(t.title)}" data-subject="${esc(code)}">🤖 Ask AI on this topic</button>
-        <button class="btn ${saved ? 'saved' : ''}" data-bookmark="${esc(bmId)}">${saved ? '🔖 Saved' : '🔖 Save'}</button>
+        <button class="btn ${saved ? 'saved' : ''}" data-bookmark="${esc(bmId)}" aria-pressed="${saved}">${saved ? '🔖 Saved' : '🔖 Save'}</button>
+        <button class="btn ${completed ? 'saved' : ''}" data-topic-done="${esc(bmId)}" aria-pressed="${completed}">${completed ? '✓ Topic completed' : 'Mark topic complete'}</button>
+        <nav class="topic-navigation" aria-label="Topic navigation">
+          ${prev ? `<a class="topic-prev" href="#/unit/${code}/${unitId}#topic-${esc(prev.id)}">← ${esc(prev.title)}</a>` : '<span></span>'}
+          ${next ? `<a class="topic-next" href="#/unit/${code}/${unitId}#topic-${esc(next.id)}">${esc(next.title)} →</a>` : '<span></span>'}
+        </nav>
       </div>
     </details>`;
   }
 
   /* ================= pages ================= */
   function pageHome() {
-    const subs = THEORY.map(c => {
-      const co = getCourse(c), s = SUBJECTS[c];
-      const nUnits = co ? co.units.length : 0;
-      const nTopics = co ? co.units.reduce((a, u) => a + u.topics.length, 0) : 0;
-      return `<a class="subject-card" style="--sc:${s.color}" href="#/subject/${c}">
-        <div class="sc-ico">${s.icon}</div>
-        <div style="flex:1;min-width:0">
-          <div class="code">${c}</div>
-          <h3>${esc(co.title)}</h3>
-          <p>${nUnits} units · ${nTopics} explained topics · ${co.credits} credits</p>
-          <div class="sc-meta"><span class="tag">${co.hours} hrs</span><span class="chip">${esc(s.label)}</span></div>
-        </div><span class="arrow">›</span></a>`;
+    const complete = store.get('topicDone', {});
+    const total = allTopics();
+    const finished = allTopicKeys().filter(k => complete[k]).length;
+    const percent = total ? Math.round(finished / total * 100) : 0;
+    const dayCount = completedToday();
+    const code = THEORY.find(c => getCourse(c).units.some(u => u.topics.some(t => !complete[topicKey(c, u.id, t.id)]))) || THEORY[0];
+    const coNext = getCourse(code);
+    const nextUnit = coNext.units.find(u => u.topics.some(t => !complete[topicKey(code, u.id, t.id)])) || coNext.units[0];
+    const next = { code, unit: nextUnit, topic: nextUnit.topics.find(t => !complete[topicKey(code, nextUnit.id, t.id)]) || nextUnit.topics[0] };
+    const recentRows = store.get('activity', []).slice(0, 6).map(a => {
+      const [code, unitId, topicId] = (a.id || '').split('/');
+      if (!THEORY.includes(code)) return '';
+      const co = getCourse(code), unit = co && co.units.find(u => u.id === unitId), topic = unit && unit.topics.find(t => t.id === topicId);
+      const date = a.at ? new Date(a.at).toLocaleDateString() : '';
+      if (a.type === 'quiz') return `<a class="activity-row" href="#/practice/${code}"><span class="activity-dot"></span><span><b>${esc(co.title)} practice session</b><small>${code} · Quiz${date ? ' · ' + date : ''}</small></span><span aria-hidden="true">›</span></a>`;
+      if (a.type === 'unit' && unit) return `<a class="activity-row" href="#/unit/${code}/${unitId}"><span class="activity-dot"></span><span><b>${esc(unit.title)}</b><small>${code} · Unit ${unit.no} marked complete${date ? ' · ' + date : ''}</small></span><span aria-hidden="true">›</span></a>`;
+      return topic ? `<a class="activity-row" href="#/unit/${code}/${unitId}#topic-${topicId}"><span class="activity-dot"></span><span><b>${esc(topic.title)}</b><small>${code} · Unit ${unit.no} · Topic completed${date ? ' · ' + date : ''}</small></span><span aria-hidden="true">›</span></a>` : '';
+    }).filter(Boolean).slice(0, 4).join('');
+    const subs = THEORY.map(code => {
+      const co = getCourse(code), info = SUBJECTS[code];
+      const n = co.units.reduce((sum, unit) => sum + unit.topics.length, 0);
+      const done = co.units.reduce((sum, unit) => sum + unit.topics.filter(topic => complete[topicKey(code, unit.id, topic.id)]).length, 0);
+      const pct = n ? Math.round(done / n * 100) : 0;
+      return `<a class="subject-card" style="--sc:${info.hex}" href="#/subject/${code}">
+        <div class="sc-ico" aria-hidden="true">${info.icon}</div><div class="subject-info">
+          <div class="code">${code}</div><h3>${esc(co.title)}</h3>
+          <p>${co.units.length} units · ${n} topics</p>
+          <div class="subject-progress"><span style="width:${pct}%"></span></div>
+          <div class="progress-caption">${done} of ${n} topics completed</div>
+        </div><span class="arrow" aria-hidden="true">›</span></a>`;
     }).join('');
-
-    const totalTopics = THEORY.reduce((a, c) => { const co = getCourse(c); return a + (co ? co.units.reduce((x, u) => x + u.topics.length, 0) : 0); }, 0);
-    const totalQA = THEORY.reduce((a, c) => { const co = getCourse(c); return a + (co ? co.units.reduce((x, u) => x + u.pyq.length + u.extra.length, 0) : 0); }, 0);
-    const papers = window.PYQ ? window.PYQ.papers.length : 0;
-    const quizN = window.QUIZ ? Object.values(window.QUIZ).reduce((a, b) => a + b.length, 0) : 0;
-
-    return `
-    <div class="hero">
-      <h1>Your 3rd Sem Exam Companion 🎓</h1>
-      <p>${esc(SYLLABUS.board.split('(')[0].trim())} — ${esc(SYLLABUS.part)}</p>
-      <div class="stats">
-        <div class="stat"><b>5</b><span>Theory subjects</span></div>
-        <div class="stat"><b>${totalTopics}</b><span>Topics explained</span></div>
-        <div class="stat"><b>${totalQA}</b><span>Q&A discussions</span></div>
-        <div class="stat"><b>${papers}</b><span>PYQ papers</span></div>
-        <div class="stat"><b>${quizN}</b><span>Practice MCQs</span></div>
-      </div>
-    </div>
-
-    <div class="quick">
-      <a href="#/subjects"><span>📚</span>Full Syllabus<small>Subject & chapter wise</small></a>
-      <a href="#/pyq"><span>📝</span>PYQ Archive<small>2017 → 2024 papers</small></a>
-      <a href="#/practice"><span>🎯</span>Revision Quiz<small>Exam-point MCQs</small></a>
-      <a href="#/assistant"><span>🤖</span>AI Assistant<small>Ask anything + videos</small></a>
-    </div>
-
-    <div class="section-title"><span class="bar"></span>Theory Subjects</div>
-    <div class="grid">${subs}</div>
-
-    <div class="section-title"><span class="bar"></span>Examination Pattern (ESE)</div>
-    <div class="card">
-      <table class="pattern-table">
-        <thead><tr><th>Question type</th><th>Set</th><th>Answer</th><th>Marks</th></tr></thead>
-        <tbody>${SYLLABUS.examPattern.rows.map(r =>
-          `<tr><td>${esc(r.type)}</td><td>${esc(r.set)}</td><td>${esc(r.answer)}</td><td>${esc(r.marks)}</td></tr>`).join('')}
-        </tbody>
-      </table>
-      <p class="small muted" style="margin:10px 0 0">ℹ️ ${esc(SYLLABUS.examPattern.note)}</p>
-    </div>
-
-    <div class="section-title"><span class="bar"></span>Labs & Internship</div>
-    <div class="grid">
-      ${SYLLABUS.courses.filter(c => c.code.includes('21') || c.code === 'SI201').map(c => `
-        <div class="card" style="padding:13px 15px">
-          <div class="small" style="font-weight:800;color:var(--brand)">${esc(c.code)}</div>
-          <b style="font-size:14.5px">${esc(c.fullTitle)}</b>
-          <div class="small muted" style="margin-top:4px">${esc(c.theory)} · ${esc(c.assessment)}</div>
-        </div>`).join('')}
-    </div>
-    <div class="footer-note">Content based on the official WBSCTE Revised-2022 syllabus & board PYQ papers.<br>PolyCST 3rd Sem · Works offline after first load (PWA)</div>`;
+    const paperCount = (window.PYQ && window.PYQ.papers || []).length;
+    const quizCount = Object.values(window.QUIZ || {}).reduce((n, qs) => n + qs.length, 0);
+    return `<div class="dashboard">
+      <section class="welcome-panel">
+        <div class="welcome-copy"><span class="eyebrow">YOUR SEMESTER, IN FOCUS</span>
+          <h1>Good to see you.<br><span>What will you learn today?</span></h1>
+          <p>A clear path through your West Bengal Polytechnic CST third semester.</p>
+          <a class="btn welcome-cta" href="#/unit/${next.code}/${next.unit.id}#topic-${next.topic.id}">Continue learning <span aria-hidden="true">→</span></a>
+        </div><div class="welcome-mark" aria-hidden="true"><span>03</span><i></i><b></b></div>
+      </section>
+      <section class="dashboard-grid">
+        <div class="main-column">
+          <section class="progress-card card">
+            <div class="card-heading"><div><span class="eyebrow">YOUR STUDY OVERVIEW</span><h2>Steady progress, one topic at a time</h2></div><span class="progress-number">${percent}<small>%</small></span></div>
+            <div class="progress-track" role="progressbar" aria-label="Topics completed" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${finished}"><span style="width:${percent}%"></span></div>
+            <div class="progress-meta"><span><b>${finished}</b> of ${total} topics completed</span><span>${total - finished} topics to explore</span></div>
+          </section>
+          <section class="subject-section"><div class="section-heading"><div><span class="eyebrow">THE CURRICULUM</span><h2>Explore your subjects</h2></div><a href="#/subjects">All subjects <span aria-hidden="true">→</span></a></div>
+            <div class="grid subject-grid">${subs}</div>
+          </section>
+          <section class="continue-card card"><div class="continue-symbol" aria-hidden="true">${SUBJECTS[next.code].icon}</div><div class="continue-copy"><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>${esc(next.topic.title)}</h2><p>${next.code} · Unit ${next.unit.no}: ${esc(next.unit.title)}</p></div><a class="btn primary" href="#/unit/${next.code}/${next.unit.id}#topic-${next.topic.id}">Open topic <span aria-hidden="true">→</span></a></section>
+        </div>
+        <aside class="side-column">
+          <section class="goal-card card"><span class="eyebrow">DAILY STUDY GOAL</span><h2>Small steps add up.</h2><p>Topics completed today</p><div class="goal-count"><b>${dayCount}</b><span>/ 3 topics</span></div><div class="goal-track" role="progressbar" aria-label="Today's study goal" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${Math.min(dayCount,3)}"><span style="width:${Math.min(dayCount / 3 * 100,100)}%"></span></div><small>Goal: 3 topics a day</small></section>
+          <section class="upcoming-card card"><span class="eyebrow">NEXT IN YOUR SEQUENCE</span><h2>${esc(SUBJECTS[next.code].label)} · Unit ${next.unit.no}</h2><p>${esc(next.topic.title)}</p><div class="upcoming-actions"><a href="#/unit/${next.code}/${next.unit.id}#topic-${next.topic.id}">Open learning <span aria-hidden="true">→</span></a><a href="#/practice/${next.code}">Practice <span aria-hidden="true">→</span></a></div></section>
+          <section class="shortcut-card card"><div class="section-heading compact"><div><span class="eyebrow">QUICK ACCESS</span><h2>Study tools</h2></div></div>
+            <a class="shortcut-row" href="#/pyq"><span class="shortcut-icon">▤</span><span><b>Question papers</b><small>${paperCount} papers in the archive</small></span><span>›</span></a>
+            <a class="shortcut-row" href="#/practice"><span class="shortcut-icon">✓</span><span><b>Practice quizzes</b><small>${quizCount} questions to practise</small></span><span>›</span></a>
+            <a class="shortcut-row" href="#/bookmarks"><span class="shortcut-icon">☆</span><span><b>Saved topics</b><small>Your personal revision list</small></span><span>›</span></a>
+            <button class="shortcut-row" type="button" id="openAssistant"><span class="shortcut-icon">✳</span><span><b>Study assistant</b><small>Ask from the built-in syllabus</small></span><span>›</span></button>
+          </section>
+          <section class="activity-card card"><div class="section-heading compact"><div><span class="eyebrow">RECENT STUDY</span><h2>Recent activity</h2></div></div>${recentRows || '<p class="muted small">Your recently completed topics will show up here.</p>'}</section>
+        </aside>
+      </section>
+      <footer class="footer-note">Built for West Bengal Polytechnic CST learners · Content aligned to WBSCTE Revised 2022 syllabus<br><a href="#/about">About and settings</a> · <a href="#/subjects">Browse all subjects</a></footer>
+    </div>`;
   }
 
   function pageSubjects() {
@@ -208,14 +237,17 @@
       ${co.units.map(u => {
         const id = code + '/' + u.id;
         const isRead = read[id];
-        const pct = isRead ? 100 : 0;
+        const topicDone = store.get('topicDone', {});
+        const finishedTopics = u.topics.filter(t => topicDone[topicKey(code, u.id, t.id)]).length;
+        const pct = u.topics.length ? Math.round(finishedTopics / u.topics.length * 100) : 0;
         return `<a class="unit-item" style="--sc:${s.color}" href="#/unit/${code}/${u.id}">
           <div class="u-no">U${u.no}</div>
           <div style="flex:1;min-width:0">
             <h4>${esc(u.title)}</h4>
             <div class="u-meta"><span>⏱ ${u.hours} hrs</span><span>📦 Module ${u.module}</span>
               <span>📖 ${u.topics.length} topics</span><span>❓ ${u.pyq.length + u.extra.length} Q&A</span>
-              ${isRead ? '<span style="color:var(--ok)">✓ read</span>' : ''}</div>
+              <span>${finishedTopics}/${u.topics.length} topics complete</span>${isRead ? '<span style="color:var(--ok)">✓ unit marked complete</span>' : ''}</div>
+            <div class="unit-progress"><span style="width:${pct}%"></span></div>
           </div><span class="arrow">›</span></a>`;
       }).join('')}
     </div>
@@ -244,10 +276,10 @@
           ${read[readKey] ? '✓ Completed' : 'Mark as completed'}</button></div>
     </div>
 
-    <div class="toc">${u.topics.map((t, i) => `<a href="#topic-${esc(t.id)}">${i + 1}. ${esc(t.title.length > 26 ? t.title.slice(0, 25) + '…' : t.title)}</a>`).join('')}</div>
+    <div class="toc">${u.topics.map((t, i) => `<a href="#/unit/${code}/${u.id}#topic-${esc(t.id)}">${i + 1}. ${esc(t.title.length > 26 ? t.title.slice(0, 25) + '…' : t.title)}</a>`).join('')}</div>
 
     <div class="section-title"><span class="bar"></span>📖 Topics — explained as per syllabus</div>
-    ${u.topics.map(t => topicHTML(t, code, u.id)).join('')}
+    ${u.topics.map((t, index) => topicHTML(t, code, u.id, u.topics, index)).join('')}
 
     <div class="section-title"><span class="bar"></span>🎯 Most Important Questions & Answers (PYQ pattern)</div>
     <p class="small muted" style="margin-top:-4px">Discussion of all question types that appear in board exams — MCQ, short answer, 2-mark & 6-mark subjective — drawn from previous year papers.</p>
@@ -280,7 +312,6 @@
   function pagePYQ() {
     const papers = (window.PYQ && window.PYQ.papers) || [];
     const subjects = ['all'].concat(Array.from(new Set(papers.map(p => p.subject))));
-    const activeSubject = pyqFilter.subject === 'all' || subjects.includes(pyqFilter.subject) ? pyqFilter.subject : pyqFilter.subject;
     const years = ['all'].concat(Array.from(new Set(papers.map(p => p.year))).sort().reverse());
     const list = papers.filter(p =>
       (pyqFilter.subject === 'all' || p.subject === pyqFilter.subject || theoryCodeOf(p.subject) === pyqFilter.subject) &&
@@ -288,9 +319,9 @@
     return `<div class="page-head"><h1>📝 Previous Year Questions</h1>
       <p>Board question papers (${papers.length} papers) — browse, filter and practise them year-wise.</p></div>
     <div class="filter-row">${subjects.map(s =>
-      `<span class="chip ${pyqFilter.subject === s ? 'on' : ''}" data-pf="subject" data-v="${esc(s)}">${s === 'all' ? 'All subjects' : esc(s)}</span>`).join('')}</div>
+      `<button type="button" class="chip ${pyqFilter.subject === s || (s !== 'all' && pyqFilter.subject === theoryCodeOf(s)) ? 'on' : ''}" data-pf="subject" data-v="${esc(s === 'all' ? s : theoryCodeOf(s))}" aria-pressed="${pyqFilter.subject === s || (s !== 'all' && pyqFilter.subject === theoryCodeOf(s))}">${s === 'all' ? 'All subjects' : esc(s)}</button>`).join('')}</div>
     <div class="filter-row">${years.map(y =>
-      `<span class="chip ${pyqFilter.year === y ? 'on' : ''}" data-pf="year" data-v="${esc(y)}">${y === 'all' ? 'All years' : esc(y)}</span>`).join('')}</div>
+      `<button type="button" class="chip ${pyqFilter.year === y ? 'on' : ''}" data-pf="year" data-v="${esc(y)}" aria-pressed="${pyqFilter.year === y}">${y === 'all' ? 'All years' : esc(y)}</button>`).join('')}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
       ${list.map(p => `<a class="paper-card" href="#/paper/${p.id}">
         <div class="p-top"><span class="tag ${p.fullMarks === 70 ? 'gold' : ''}">${esc(p.year)}</span>
@@ -310,13 +341,13 @@
       <p>${esc(p.year)} · ${esc(p.subject)} · Paper code ${esc(p.code || '—')} · ${p.fullMarks} marks · ${esc(p.time)}</p>
     </div>
     ${p.instructions ? `<div class="callout info"><b>📜 Instructions</b>${esc(p.instructions)}</div>` : ''}
-    ${p.groups.map(g => `
+    ${p.groups.map((g, gi) => `
       <div class="pyq-group">${esc(g.name)}</div>
       ${g.questions.map((q, i) => `<div class="pyq-q">
         <span class="marks">${q.marks ? esc(q.marks) : ''}</span>
         <span class="qn">${esc(q.n || (i + 1) + '.')}</span>${md(q.text)}
         ${q.sub && q.sub.length ? `<ol type="a">${q.sub.map(s => `<li>${md(s)}</li>`).join('')}</ol>` : ''}
-        ${q.options ? `<ul>${q.options.map((o, oi) => `<li>${String.fromCharCode(97 + oi)}. ${md(o)}${q.ans === oi ? ' ✅' : ''}</li>`).join('')}</ul>` : ''}
+        ${q.options ? `<ul>${q.options.map((o, oi) => `<li>${String.fromCharCode(97 + oi)}. ${md(o)}</li>`).join('')}</ul>${Number.isInteger(q.ans) && q.options[q.ans] != null ? `<button class="btn answer-toggle" type="button" data-pyq-answer="paper-answer-${esc(p.id)}-${gi}-${i}" aria-expanded="false" aria-controls="paper-answer-${esc(p.id)}-${gi}-${i}">Show stored answer</button><p class="paper-answer" id="paper-answer-${esc(p.id)}-${gi}-${i}" hidden>Answer in this dataset: <b>Option ${String.fromCharCode(65 + q.ans)}</b> — ${md(q.options[q.ans])}</p>` : ''}` : ''}
       </div>`).join('')}
     `).join('')}
     <div class="t-actions" style="padding-top:16px">
@@ -397,6 +428,7 @@
     const pct = Math.round((quiz.score / quiz.qs.length) * 100);
     const prevBest = store.get('best_' + quiz.code, 0);
     if (pct > prevBest) store.set('best_' + quiz.code, pct);
+    if (!quiz.recorded) { recordActivity({ type: 'quiz', id: quiz.code, at: Date.now() }); quiz.recorded = true; }
     const msg = pct >= 80 ? '🏆 Excellent! Exam-ready.' : pct >= 60 ? '👍 Good — revise the missed ones.' : pct >= 40 ? '💪 Fair — one more round will fix it.' : '📖 Keep studying, try again!';
     return `<div class="quiz-result card">
       <div class="result-ring" style="--pct:${pct}%"><span>${pct}%</span></div>
@@ -441,10 +473,10 @@
       const co = getCourse(code); if (!co) return '';
       const u = co.units.find(x => x.id === unitId); if (!u) return '';
       const t = u.topics.find(x => x.id === tid); if (!t) return '';
-      return `<a class="paper-card" href="#/unit/${code}/${unitId}#${'topic-' + tid}">
+      return `<article class="paper-card">
         <div class="p-top"><span class="tag">${code} · U${u.no}</span>
-          <button class="btn ghost" data-unbm="${esc(id)}" onclick="event.preventDefault();event.stopPropagation()">✕</button></div>
-        <h3>${esc(t.title)}</h3><div class="p-meta"><span>${esc(u.title)}</span></div></a>`;
+          <button class="btn ghost" type="button" data-unbm="${esc(id)}" aria-label="Remove ${esc(t.title)} from saved topics">Remove</button></div>
+        <a class="saved-topic-link" href="#/unit/${code}/${unitId}#topic-${esc(tid)}"><h3>${esc(t.title)}</h3><div class="p-meta"><span>${esc(u.title)}</span></div></a></article>`;
     }).join('');
     return `<div class="page-head"><h1>🔖 Saved topics</h1><p>Topics you bookmarked for quick revision.</p></div>
       ${items || '<div class="sr-empty">No bookmarks yet.<br>Open any topic and tap 🔖 Save.</div>'}`;
@@ -456,8 +488,7 @@
     return `<div class="page-head"><h1>ℹ️ About & Settings</h1></div>
     <div class="card">
       <b>🤖 AI Assistant settings</b>
-      <p class="small muted">The assistant answers from the built-in syllabus knowledge-base by default (works offline, no key needed).
-      For full generative AI answers, connect your own API key — it is stored only in your browser and sent only to your chosen provider.</p>
+      <p class="small muted">The built-in syllabus retrieval works offline and does not use a generative AI backend. Optional direct provider calls require your own key and send prompts to that provider. Browser-stored keys are accessible to anyone with access to this browser profile and are not suitable for production secrets; use a secure server-side backend for production AI.</p>
       <div class="grid" style="gap:9px">
         <label class="small"><b>Provider</b>
           <select id="aiProvider" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);margin-top:5px">
@@ -558,16 +589,19 @@
   /* ================= router ================= */
   function parseHash() {
     const h = location.hash.replace(/^#/, '') || '/';
-    const [path, query] = h.split('?');
+    const anchorAt = h.indexOf('#topic-');
+    const anchor = anchorAt >= 0 ? h.slice(anchorAt + 1) : '';
+    const route = anchorAt >= 0 ? h.slice(0, anchorAt) : h;
+    const [path, query] = route.split('?');
     const parts = path.split('/').filter(Boolean);
-    return { parts, query: new URLSearchParams(query || '') };
+    return { parts, anchor, query: new URLSearchParams(query || '') };
   }
 
   function render() {
-    const { parts } = parseHash();
+    const { parts, anchor } = parseHash();
     if (parts[0] !== 'practice') quiz = null;
     let html, navKey = 'home';
-    const onTopicAnchor = parts.length && location.hash.includes('#topic-');
+    const onTopicAnchor = !!anchor;
 
     if (parts.length === 0) { html = pageHome(); navKey = 'home'; }
     else if (parts[0] === 'subjects') { html = pageSubjects(); navKey = 'subjects'; }
@@ -594,8 +628,8 @@
 
     if (!onTopicAnchor) window.scrollTo(0, 0);
     else {
-      const id = location.hash.split('#topic-')[1];
-      setTimeout(() => { const el = document.getElementById('topic-' + id); if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60);
+      const id = anchor;
+      setTimeout(() => { const el = document.getElementById(id); if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60);
     }
     if (parts[0] === 'practice' && quiz) startTimer();
   }
@@ -628,14 +662,29 @@
     const t = e.target;
 
     const qa = t.closest('[data-qa] .q');
-    if (qa) { const card = qa.closest('.qa-card'); card.classList.toggle('open'); qa.querySelector('.toggle').textContent = card.classList.contains('open') ? 'Hide ▾' : 'View ▸'; return; }
+    if (qa) { const card = qa.closest('.qa-card'); card.classList.toggle('open'); qa.setAttribute('aria-expanded', card.classList.contains('open')); qa.querySelector('.toggle').textContent = card.classList.contains('open') ? 'Hide ▾' : 'View ▸'; return; }
+
+    const answerToggle = t.closest('[data-pyq-answer]');
+    if (answerToggle) {
+      const answer = document.getElementById(answerToggle.dataset.pyqAnswer);
+      if (answer) { answer.hidden = !answer.hidden; answerToggle.setAttribute('aria-expanded', String(!answer.hidden)); answerToggle.textContent = answer.hidden ? 'Show stored answer' : 'Hide stored answer'; }
+      return;
+    }
 
     const bm = t.closest('[data-bookmark]');
     if (bm) {
       const id = bm.dataset.bookmark; let list = store.get('bm', []);
       if (list.includes(id)) { list = list.filter(x => x !== id); bm.classList.remove('saved'); bm.innerHTML = '🔖 Save'; toast('Removed from saved'); }
       else { list.push(id); bm.classList.add('saved'); bm.innerHTML = '🔖 Saved'; toast('Topic saved 🔖'); }
+      bm.setAttribute('aria-pressed', String(list.includes(id)));
       store.set('bm', list); return;
+    }
+    const done = t.closest('[data-topic-done]');
+    if (done) {
+      const id = done.dataset.topicDone, state = store.get('topicDone', {});
+      state[id] = !state[id]; store.set('topicDone', state);
+      if (state[id]) recordActivity({ type: 'topic', id });
+      render(); toast(state[id] ? 'Topic marked complete ✓' : 'Topic marked incomplete'); return;
     }
     const unbm = t.closest('[data-unbm]');
     if (unbm) { const id = unbm.dataset.unbm; store.set('bm', store.get('bm', []).filter(x => x !== id)); render(); toast('Removed'); return; }
@@ -643,7 +692,7 @@
     const rd = t.closest('[data-read]');
     if (rd) {
       const k = rd.dataset.read; const read = store.get('read', {});
-      read[k] = !read[k]; store.set('read', read); render();
+      read[k] = !read[k]; store.set('read', read); if (read[k]) recordActivity({ type: 'unit', id: k }); render();
       toast(read[k] ? 'Marked as completed ✓' : 'Marked incomplete'); return;
     }
 
@@ -675,14 +724,15 @@
       });
       toast('AI settings saved ✓'); return;
     }
-    if (t.id === 'clearBm') { store.set('bm', []); toast('Bookmarks cleared'); return; }
-    if (t.id === 'clearProg') { store.set('read', {}); toast('Progress cleared'); return; }
-    if (t.id === 'clearQuiz') { THEORY.forEach(c => localStorage.removeItem('pcst_best_' + c)); toast('Scores cleared'); return; }
+    if (t.id === 'clearBm') { store.set('bm', []); if (parseHash().parts[0] === 'bookmarks') render(); toast('Bookmarks cleared'); return; }
+    if (t.id === 'clearProg') { store.set('read', {}); store.set('topicDone', {}); store.set('activity', []); render(); toast('Study progress cleared'); return; }
+    if (t.id === 'clearQuiz') { THEORY.forEach(c => { try { localStorage.removeItem('pcst_best_' + c); } catch (e) {} }); render(); toast('Quiz scores cleared'); return; }
+    if (t.id === 'openAssistant') { openChat(); return; }
   });
 
   /* search UI */
   function openSearch() { $('#searchOverlay').hidden = false; $('#searchInput').focus(); runSearch($('#searchInput').value); }
-  function closeSearch() { $('#searchOverlay').hidden = true; }
+  function closeSearch() { if ($('#searchOverlay').hidden) return; $('#searchOverlay').hidden = true; $('#btnSearch').focus(); }
   $('#btnSearch').onclick = openSearch;
   $('#btnSearchClose').onclick = closeSearch;
   $('#searchInput').addEventListener('input', e => runSearch(e.target.value));
@@ -694,15 +744,19 @@
   /* theme */
   const theme = store.get('theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
+  $('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#0d1827' : '#183B66');
   $('#btnTheme').onclick = () => {
     const cur = document.documentElement.dataset.theme;
     const nxt = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = nxt; store.set('theme', nxt);
-    $('#btnTheme').textContent = nxt === 'dark' ? '☀️' : '🌙';
+    $('meta[name="theme-color"]').setAttribute('content', nxt === 'dark' ? '#0d1827' : '#183B66');
+    $('#btnTheme').textContent = nxt === 'dark' ? '☀' : '☾';
+    $('#btnTheme').setAttribute('aria-label', nxt === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   };
-  $('#btnTheme').textContent = theme === 'dark' ? '☀️' : '🌙';
+  $('#btnTheme').textContent = theme === 'dark' ? '☀' : '☾';
+  $('#btnTheme').setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
 
-  $('#btnBack').onclick = () => { if (history.length > 1) history.back(); else location.hash = '#/'; };
+  $('#btnBack').onclick = () => { if (location.hash && location.hash !== '#/') location.hash = '#/'; else history.back(); };
 
   /* chat wiring */
   function openChat(prefill, subject) {
@@ -712,10 +766,12 @@
     else if (!window.Assistant.started()) window.Assistant.greet();
     setTimeout(() => { if (!prefill) $('#chatText').focus(); }, 80);
   }
-  function closeChat() { $('#chatPanel').hidden = true; $('#chatFab').classList.remove('hide'); }
+  function closeChat() { $('#chatPanel').hidden = true; $('#chatFab').classList.remove('hide'); $('#chatFab').focus(); }
   $('#chatFab').onclick = () => openChat();
   $('#chatClose').onclick = closeChat;
   $('#chatCtxBtn').onclick = () => window.Assistant.toggleContextMenu();
+  $('#chatCopy').onclick = () => window.Assistant.copyLatest();
+  $('#chatClear').onclick = () => window.Assistant.clearChat();
   $('#chatForm').addEventListener('submit', e => {
     e.preventDefault();
     const v = $('#chatText').value.trim(); if (!v) return;

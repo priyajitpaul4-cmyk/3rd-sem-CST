@@ -195,7 +195,7 @@
   function thinking() {
     const body = $('#chatBody');
     const d = document.createElement('div');
-    d.className = 'msg bot thinking';
+    d.className = 'msg bot thinking'; d.setAttribute('role', 'status'); d.setAttribute('aria-label', 'Assistant is preparing an answer');
     d.innerHTML = '<i></i><i></i><i></i> thinking…';
     body.appendChild(d); body.scrollTop = body.scrollHeight;
     return d;
@@ -204,7 +204,7 @@
     return esc(s)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/\*(.+?)\*/g, '<i>$1</i>')
-      .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\[((?:.|\n)+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
       .replace(/`(.+?)`/g, '<code style="background:var(--surface);padding:1px 5px;border-radius:5px">$1</code>')
       .replace(/\n/g, '<br>');
   }
@@ -273,6 +273,29 @@
     return origSend(text);
   }
 
+  async function copyLatest() {
+    const messages = Array.from($('#chatBody').querySelectorAll('.msg.bot:not(.thinking)'));
+    const latest = messages[messages.length - 1];
+    if (!latest) { window.PolyCST.toast('There is no answer to copy yet'); return; }
+    try {
+      await navigator.clipboard.writeText(latest.innerText || latest.textContent);
+      window.PolyCST.toast('Latest answer copied');
+    } catch (_) {
+      const helper = document.createElement('textarea'); helper.value = latest.innerText || latest.textContent;
+      helper.setAttribute('readonly', ''); helper.style.position = 'fixed'; helper.style.opacity = '0';
+      document.body.appendChild(helper); helper.select();
+      let copied = false;
+      try { copied = typeof document.execCommand === 'function' && document.execCommand('copy'); } catch (_) { copied = false; }
+      helper.remove();
+      window.PolyCST.toast(copied ? 'Latest answer copied' : 'Clipboard access is unavailable');
+    }
+  }
+  function clearChat() {
+    if (busy) return;
+    $('#chatBody').replaceChildren(); chatStarted = false; greet();
+    window.PolyCST.toast('Conversation cleared');
+  }
+
   /* context menu */
   function toggleContextMenu() {
     const m = $('#chatCtxMenu');
@@ -314,7 +337,7 @@
 
   window.Assistant = {
     started, greet, send: sendWrapped, toggleContextMenu, setContext,
-    search: q => search(q, 4)
+    search: q => search(q, 4), copyLatest, clearChat
   };
 
   document.addEventListener('DOMContentLoaded', renderSuggest);

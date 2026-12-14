@@ -1,21 +1,18 @@
 {
-  "name": "PolyCST 3rd Sem — Syllabus, PYQ & AI Assistant",
-  "short_name": "PolyCST 3rd Sem",
-  "description": "Complete 3rd Semester West Bengal Polytechnic CST study companion: syllabus topic-wise explanations, chapter-end Q&A, previous year questions, revision quiz and AI assistant.",
-  "start_url": "./index.html",
+  "id": "./",
+  "name": "PolyCST — CST Learning Hub",
+  "short_name": "PolyCST",
+  "description": "An offline-friendly learning hub for West Bengal Polytechnic third-semester Computer Science and Technology students.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f5f6fb",
-  "theme_color": "#4f46e5",
+  "orientation": "any",
+  "background_color": "#F3F7FC",
+  "theme_color": "#183B66",
   "lang": "en",
-  "categories": ["education"],
+  "categories": ["education", "reference"],
   "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%234f46e5'/><text x='256' y='352' font-size='280' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>3</text></svg>",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
