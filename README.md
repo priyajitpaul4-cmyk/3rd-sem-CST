@@ -1,10 +1,14 @@
-<p align="center"><img src="docs/project-banner.svg" alt="PolyCST Learning Hub — a study companion for West Bengal Polytechnic CST Semester III" width="100%"></p>
-
 # PolyCST — CST Learning Hub
 
 A mobile-first, offline-friendly learning platform for West Bengal Polytechnic third-semester Computer Science & Technology students. The current project is a lightweight static web app built with HTML, CSS and vanilla JavaScript.
 
-**[Open the live demo](https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/)** · [Project audit](docs/PROJECT_AUDIT.md) · [QA report](docs/QA_REPORT.md) · [Screenshot capture checklist](docs/screenshots/README.md)
+[![🚀 Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_Website-183B66?style=for-the-badge)](https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/)
+
+**Live Website:** [https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/](https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/)
+
+<p align="center"><img src="docs/project-banner.svg" alt="PolyCST Learning Hub — a study companion for West Bengal Polytechnic CST Semester III" width="100%"></p>
+
+[Project audit](docs/PROJECT_AUDIT.md) · [QA report](docs/QA_REPORT.md) · [Screenshot capture checklist](docs/screenshots/README.md)
 
 > **Repository architecture:** this revision contains the PolyCST static application at the repository root. It does not contain a Vite Learning Hub, a `/polycst/` sub-application, or a documented two-app migration plan. The app is kept at the GitHub Pages repository path; no second application has been invented or overwritten.
 
@@ -64,7 +68,7 @@ Open <http://localhost:8080/>. `npm ci` installs the lockfile-pinned development
 
 The intended production URL is <https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/>. The app uses relative resource paths and a `./` manifest start URL/scope, so it can run at that repository base path without a build step.
 
-There is no custom `.github/workflows/` file in the reviewed source tree. GitHub Pages settings currently report the repository root on `main`, HTTPS enabled, and a built deployment using GitHub's `pages-build-deployment` workflow. The most recent run observed during this review succeeded before this change; it is not a deployment of this branch. If deployment configuration changes later, ensure the published root includes `index.html`, `css/`, `js/`, `data/`, `assets/`, `manifest.json` and `sw.js`. A pull request does not deploy to production; merge/deployment requires separate approval.
+There is no custom `.github/workflows/` file in the reviewed source tree. GitHub Pages settings report a legacy branch deployment from `main:/`, HTTPS enabled. The latest Pages build record is for commit `15eef8c3a808c0bee17cd5415115813f07a7b8ba` (2026-12-13), while `main` is now at `c03b1e49b5c1558d9f4ced8d148180cddf3a8d8f` (2026-12-14). **Pages has not built the current `main` commit**, which explains why the production URL can still serve the earlier design. This PR does not trigger a deployment; request/approve a Pages rebuild for `main` before expecting the redesign at the live URL. If deployment configuration changes later, ensure the published root includes `index.html`, `css/`, `js/`, `data/`, `assets/`, `manifest.json` and `sw.js`.
 
 ## PWA and offline behavior
 

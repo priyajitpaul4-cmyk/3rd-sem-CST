@@ -65,4 +65,13 @@
 
 ## GitHub workflow/permission status
 
-There is no custom workflow file in the checked-out source; GitHub lists its built-in `pages-build-deployment` workflow. No Actions workflow file was edited or pushed, so an Actions workflow-write permission check was not needed. Pages settings and recent workflow status were queried with `gh`; the Pages source is `main` `/` and the latest observed run succeeded before this work. The requested repository description/topics update was attempted with `gh repo edit`, but GitHub returned HTTP 403 `Resource not accessible by integration`; no repository metadata was changed.
+There is no custom workflow file in the checked-out source. No Actions workflow file was edited or pushed, so an Actions workflow-write permission check was not needed. The Pages settings and latest build were queried with `gh`; see the post-merge audit below. The requested repository description/topics update was attempted with `gh repo edit`, but GitHub returned HTTP 403 `Resource not accessible by integration`; no repository metadata was changed.
+
+## Post-merge deployment audit (2026-12-14)
+
+- PR #2 (`Upgrade CST Learning Hub UI, PWA and Documentation`) is **already merged** into `main` at `c03b1e49b5c1558d9f4ced8d148180cddf3a8d8f`.
+- The current Pages configuration is `legacy`, source `main` / repository root, HTTPS on, status `built`.
+- The latest Pages build record is still commit `15eef8c3a808c0bee17cd5415115813f07a7b8ba` from 2026-12-13, not the current `main` commit from 2026-12-14. GitHub has no Pages build recorded for the merged redesign commit. That stale published build is the concrete deployment gap behind the unchanged production URL.
+- The current Arena branch started at the same commit as `main`; its initial diff against `main` was empty. This follow-up adds the README demo badge/fallback, a static link check, and this deployment-audit note.
+- No uploaded ZIP was present in the checkout or available workspace paths (`/mnt/data` is absent), so comparison of an uploaded archive was not possible.
+- The merged PR cannot be amended with this branch's README change. No duplicate PR was opened, and no Pages rebuild or deployment was triggered because approval was explicitly withheld.
