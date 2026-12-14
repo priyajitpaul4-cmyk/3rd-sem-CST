@@ -6,7 +6,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 // Inline repository scripts for a deterministic jsdom run without a web server.
-html = html.replace(/<link[^>]+href="css\/(?:styles|design-system)\.css"[^>]*>/g, '');
+html = html.replace(/<link[^>]+href="css\/(?:styles|design-system|nexus-upgrade)\.css"[^>]*>/g, '');
 html = html.replace(/<script src="([^"]+)"[^>]*><\/script>/g, (_, src) => {
   const file = path.join(root, src);
   return fs.existsSync(file) ? `<script>\n${fs.readFileSync(file, 'utf8')}\n</script>` : '';
@@ -52,6 +52,7 @@ function bad(content, label) {
 (async () => {
   await wait(800); // let scripts boot
   const w = dom.window;
+  Object.defineProperty(w, 'print', { value: () => {}, configurable: true });
   const d = w.document;
   const app = d.getElementById('app') || d.body;
   let fails = 0;
@@ -161,9 +162,41 @@ function bad(content, label) {
   if (!year) { fails++; console.log('✖ PYQ year filter missing'); }
   else { year.click(); if (!d.querySelector('.paper-card')) { fails++; console.log('✖ PYQ year filter result'); } else console.log('✔ PYQ year filter works'); }
 
-  // Built-in assistant retrieval and clear-chat behavior (no external provider/key).
+  // Syllabus video finder is built from the five real datasets and labels searches, never fabricated video metadata.
+  await go('#/videos');
+  if (!d.querySelector('.video-topic') || !/not individually verified/i.test(d.querySelector('#app').textContent) || !d.querySelector('.video-topic a[href^="https://www.youtube.com/results?"]')) { fails++; console.log('✖ syllabus video search catalog / honest labeling'); }
+  else console.log('✔ syllabus video search catalog links actual topic records with explicit search labeling');
+  const videoSave = d.querySelector('[data-video-save]');
+  if (!videoSave) { fails++; console.log('✖ saved video search control'); }
+  else { videoSave.click(); if (!JSON.parse(w.localStorage.getItem('pcst_videoBookmarks') || '[]').includes(videoSave.dataset.videoSave)) { fails++; console.log('✖ topic search bookmark persistence'); } else console.log('✔ video search bookmarks persist locally'); }
+  await go('#/videos?subject=CST209&unit=u1');
+  if (!d.querySelector('#videoSubject') || d.querySelector('#videoSubject').value !== 'CST209' || !d.querySelector('.video-topic')) { fails++; console.log('✖ subject/unit/topic video filters'); }
+  else console.log('✔ subject/unit/topic filters resolve from syllabus data');
+
+  // Unit note/question banks and single-topic notes expose distinct scoped print actions.
+  await go('#/unit/CST201/u1');
+  if (!d.querySelector('[data-print-page]') || !d.querySelector('[data-print-target]') || !d.querySelector('[data-qa] .q')) { fails++; console.log('✖ unit/Q&A/topic print actions'); }
+  else console.log('✔ unit and topic print actions are attached to real notes and question content');
+  d.querySelector('[data-print-target]').click();
+  if (!d.querySelector('.topic.print-target') || !d.body.dataset.printScope) { fails++; console.log('✖ topic-specific print scope'); }
+  else console.log('✔ topic print scope selects only the real topic element');
+
+  // Contextual print actions select only the requested paper/notes content and add the Nexus print header.
+  await go('#/paper/dec2017-c');
+  const printPaper = d.querySelector('[data-print-page]');
+  if (!printPaper) { fails++; console.log('✖ paper print action'); }
+  else { printPaper.click(); if (!d.body.dataset.printScope || !d.querySelector('#printMeta').textContent.includes('3rdSem Nexus') || !d.querySelector('#app').classList.contains('print-target')) { fails++; console.log('✖ paper print scope / brand metadata'); } else console.log('✔ paper print targets real paper content with brand/date metadata'); }
+
+  // Home install action is visible; browsers without the native prompt receive accurate manual instructions.
+  await go('#/');
+  if (!d.querySelector('#installApp') || !d.querySelector('.demo-cta[href="https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/"]')) { fails++; console.log('✖ home install/live demo CTA'); }
+  else console.log('✔ home install option and exact Live Demo link');
+
+  // Built-in assistant retrieval and confirmed clear-chat behavior (no external provider/key).
   await go('#/assistant');
   if (!d.querySelector('#chatPanel') || d.querySelector('#chatPanel').hidden) { fails++; console.log('✖ assistant panel opens from route'); }
+  if (!d.querySelector('#chatFab').getAttribute('aria-label').includes('3rdSem AI') || !/Local syllabus assistant/.test(d.querySelector('#chatContextLabel').textContent)) { fails++; console.log('✖ assistant accessible name and offline status'); }
+  w.confirm = () => true;
   await w.Assistant.send('AVL tree');
   const lastAnswer = d.querySelector('#chatBody .msg.bot:last-child');
   if (!lastAnswer || !/AVL|balanced/i.test(lastAnswer.textContent)) { fails++; console.log('✖ offline assistant syllabus retrieval'); }

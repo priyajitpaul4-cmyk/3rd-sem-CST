@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" role="img" aria-labelledby="title desc">
-  <title id="title">PolyCST — CST Learning Hub</title>
-  <desc id="desc">A calm navy-blue banner for a West Bengal Polytechnic learning platform.</desc>
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b4b"/><stop offset="1" stop-color="#234f7f"/></linearGradient><linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#67c7e8"/><stop offset="1" stop-color="#c4e7f5"/></linearGradient></defs>
-  <rect width="1440" height="420" rx="28" fill="url(#bg)"/>
-  <g fill="none" stroke="#ffffff" stroke-opacity=".12"><circle cx="1215" cy="208" r="166"/><circle cx="1215" cy="208" r="126"/><circle cx="1215" cy="208" r="86"/><path d="M1030 208h370M1215 23v370"/></g>
-  <circle cx="1100" cy="98" r="9" fill="#67c7e8"/><circle cx="1312" cy="294" r="7" fill="#fff" fill-opacity=".8"/>
-  <rect x="86" y="83" width="58" height="58" rx="15" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".3"/><path d="M103 98h25c12 0 19 7 19 17s-7 17-19 17h-9v9h-16zm16 9v9h9c3 0 5-2 5-5s-2-4-5-4z" fill="#fff"/>
-  <text x="86" y="211" fill="#fff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="58" font-weight="700" letter-spacing="-2">PolyCST Learning Hub</text>
-  <text x="89" y="260" fill="#d5e5f4" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="23">A focused study companion for West Bengal Polytechnic CST · Semester III</text>
-  <rect x="89" y="305" width="68" height="4" rx="2" fill="url(#line)"/>
-  <text x="89" y="347" fill="#b6cee3" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" letter-spacing="2">SYLLABUS  ·  PRACTICE  ·  PYQ  ·  OFFLINE-FIRST</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 360" role="img" aria-labelledby="title desc">
+<title id="title">3rdSem Nexus — Your Complete Semester Learning Companion</title>
+<desc id="desc">3SN identity: a cyan graduation cap and connected-learning motif in a navy circle, with a concise description of the Semester III study companion.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101f5c"/><stop offset="1" stop-color="#183b66"/></linearGradient></defs>
+<rect width="1440" height="360" rx="28" fill="url(#bg)"/>
+<circle cx="166" cy="180" r="112" fill="#101f5c" stroke="#294679" stroke-width="2"/>
+<g transform="translate(57 71) scale(1.7)"><path d="M35 40 64 27 93 40 64 53Z" fill="none" stroke="#13b8d5" stroke-width="5" stroke-linejoin="round"/><path d="M45 46v15q19 16 38 0V46M35 41l-8 4 8 4" fill="none" stroke="#d7f8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M91 41v19" stroke="#d7f8ff" stroke-width="3.5" stroke-linecap="round"/><circle cx="91" cy="64" r="3.3" fill="#13b8d5"/><path d="M42 78 56 70 70 78 84 70" fill="none" stroke="#13b8d5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="78" r="3.2" fill="#d7f8ff"/><circle cx="56" cy="70" r="3.2" fill="#13b8d5"/><circle cx="70" cy="78" r="3.2" fill="#d7f8ff"/><circle cx="84" cy="70" r="3.2" fill="#13b8d5"/></g>
+<text x="330" y="151" fill="#d7f8ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">3SN · SEMESTER III</text>
+<text x="330" y="216" fill="#fff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="52" font-weight="750" letter-spacing="-1.7">3rdSem Nexus</text>
+<text x="334" y="259" fill="#d7e7f5" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="23">Your Complete Semester Learning Companion</text>
+<text x="334" y="305" fill="#8fddf0" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15">Syllabus · Notes · PYQs · Practice · Local AI · Video guide</text>
 </svg>

@@ -1,4 +1,4 @@
-/* PolyCST 3rd Sem — SPA router & rendering */
+/* 3rdSem Nexus — SPA router & rendering; pcst_* storage keys retained for migration compatibility. */
 (function () {
   'use strict';
 
@@ -96,8 +96,6 @@
   }
 
   function topicHTML(t, code, unitId, topics, index) {
-    const vid = t.video || t.title;
-    const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(vid + ' animation tutorial');
     const bmId = code + '/' + unitId + '/' + t.id;
     const saved = store.get('bm', []).includes(bmId);
     const completed = !!store.get('topicDone', {})[bmId];
@@ -106,7 +104,8 @@
       <summary><span class="t-ico">📖</span><h3>${esc(t.title)}</h3><span class="caret">▶</span></summary>
       <div class="t-body">${renderBody(t.body)}</div>
       <div class="t-actions">
-        <a class="btn" href="${yt}" target="_blank" rel="noopener">🎬 Animated / YouTube videos</a>
+        <a class="btn" href="#/videos?subject=${code}&amp;topic=${encodeURIComponent(t.title)}">🎬 Find topic videos</a>
+        <button class="btn" type="button" data-print-target="topic-${esc(t.id)}">▤ Save topic as PDF</button>
         <button class="btn" data-ask-topic="${esc(t.title)}" data-subject="${esc(code)}">🤖 Ask AI on this topic</button>
         <button class="btn ${saved ? 'saved' : ''}" data-bookmark="${esc(bmId)}" aria-pressed="${saved}">${saved ? '🔖 Saved' : '🔖 Save'}</button>
         <button class="btn ${completed ? 'saved' : ''}" data-topic-done="${esc(bmId)}" aria-pressed="${completed}">${completed ? '✓ Topic completed' : 'Mark topic complete'}</button>
@@ -157,8 +156,10 @@
       <section class="welcome-panel">
         <div class="welcome-copy"><span class="eyebrow">YOUR SEMESTER, IN FOCUS</span>
           <h1>Good to see you.<br><span>What will you learn today?</span></h1>
-          <p>A clear path through your West Bengal Polytechnic CST third semester.</p>
-          <a class="btn welcome-cta" href="#/unit/${next.code}/${next.unit.id}#topic-${next.topic.id}">Continue learning <span aria-hidden="true">→</span></a>
+          <p>Your Complete Semester Learning Companion for West Bengal Polytechnic CST third semester.</p>
+          <div class="welcome-actions"><a class="btn welcome-cta" href="#/unit/${next.code}/${next.unit.id}#topic-${next.topic.id}">Continue learning <span aria-hidden="true">→</span></a>
+          <button class="btn install-cta" type="button" id="installApp">＋ Install app</button>
+          <a class="btn demo-cta" href="https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a></div>
         </div><div class="welcome-mark" aria-hidden="true"><span>03</span><i></i><b></b></div>
       </section>
       <section class="dashboard-grid">
@@ -178,6 +179,7 @@
           <section class="upcoming-card card"><span class="eyebrow">NEXT IN YOUR SEQUENCE</span><h2>${esc(SUBJECTS[next.code].label)} · Unit ${next.unit.no}</h2><p>${esc(next.topic.title)}</p><div class="upcoming-actions"><a href="#/unit/${next.code}/${next.unit.id}#topic-${next.topic.id}">Open learning <span aria-hidden="true">→</span></a><a href="#/practice/${next.code}">Practice <span aria-hidden="true">→</span></a></div></section>
           <section class="shortcut-card card"><div class="section-heading compact"><div><span class="eyebrow">QUICK ACCESS</span><h2>Study tools</h2></div></div>
             <a class="shortcut-row" href="#/pyq"><span class="shortcut-icon">▤</span><span><b>Question papers</b><small>${paperCount} papers in the archive</small></span><span>›</span></a>
+            <a class="shortcut-row" href="#/videos"><span class="shortcut-icon">▶</span><span><b>Syllabus video guide</b><small>Topic-organized YouTube searches</small></span><span>›</span></a>
             <a class="shortcut-row" href="#/practice"><span class="shortcut-icon">✓</span><span><b>Practice quizzes</b><small>${quizCount} questions to practise</small></span><span>›</span></a>
             <a class="shortcut-row" href="#/bookmarks"><span class="shortcut-icon">☆</span><span><b>Saved topics</b><small>Your personal revision list</small></span><span>›</span></a>
             <button class="shortcut-row" type="button" id="openAssistant"><span class="shortcut-icon">✳</span><span><b>Study assistant</b><small>Ask from the built-in syllabus</small></span><span>›</span></button>
@@ -185,7 +187,7 @@
           <section class="activity-card card"><div class="section-heading compact"><div><span class="eyebrow">RECENT STUDY</span><h2>Recent activity</h2></div></div>${recentRows || '<p class="muted small">Your recently completed topics will show up here.</p>'}</section>
         </aside>
       </section>
-      <footer class="footer-note">Built for West Bengal Polytechnic CST learners · Content aligned to WBSCTE Revised 2022 syllabus<br><a href="#/about">About and settings</a> · <a href="#/subjects">Browse all subjects</a></footer>
+      <footer class="footer-note">3rdSem Nexus · Your Complete Semester Learning Companion · WBSCTE Revised 2022<br><a href="#/about">About and settings</a> · <a href="#/subjects">Browse all subjects</a> · <a href="#/videos">Video guide</a></footer>
     </div>`;
   }
 
@@ -278,6 +280,7 @@
 
     <div class="toc">${u.topics.map((t, i) => `<a href="#/unit/${code}/${u.id}#topic-${esc(t.id)}">${i + 1}. ${esc(t.title.length > 26 ? t.title.slice(0, 25) + '…' : t.title)}</a>`).join('')}</div>
 
+    <div class="t-actions print-actions"><button class="btn" type="button" data-print-page>▤ Download PDF / Print unit</button><a class="btn" href="#/videos?subject=${code}&amp;unit=${encodeURIComponent(u.id)}">▶ Unit video searches</a></div>
     <div class="section-title"><span class="bar"></span>📖 Topics — explained as per syllabus</div>
     ${u.topics.map((t, index) => topicHTML(t, code, u.id, u.topics, index)).join('')}
 
@@ -339,6 +342,7 @@
       <a class="btn ghost" href="#/pyq">‹ All papers</a>
       <h1 style="margin-top:10px">${esc(p.title)}</h1>
       <p>${esc(p.year)} · ${esc(p.subject)} · Paper code ${esc(p.code || '—')} · ${p.fullMarks} marks · ${esc(p.time)}</p>
+      <button class="btn" type="button" data-print-page>▤ Download PDF / Print paper</button>
     </div>
     ${p.instructions ? `<div class="callout info"><b>📜 Instructions</b>${esc(p.instructions)}</div>` : ''}
     ${p.groups.map((g, gi) => `
@@ -440,6 +444,7 @@
         <a class="btn" href="#/subject/${quiz.code}">📖 Study this subject</a>
       </div>
     </div>
+    <div class="t-actions print-actions"><button class="btn" type="button" data-print-page>▤ Save practice review as PDF</button></div>
     <div class="section-title"><span class="bar"></span>Review — with explanations</div>
     ${quiz.results.map((r, i) => `<div class="review-item">
       <div class="ri-head"><span class="st">${r.ok ? '✅' : '❌'}</span><b>Q${i + 1}. ${md(r.q)}</b></div>
@@ -482,6 +487,30 @@
       ${items || '<div class="sr-empty">No bookmarks yet.<br>Open any topic and tap 🔖 Save.</div>'}`;
   }
 
+  /* ---------- syllabus video guide: topic-based searches, not unverifiable video claims ---------- */
+  let videoFilter = { subject: 'all', unit: 'all', search: '', savedOnly: false };
+  let renderedVideoRoute = null;
+  function safeVideoList(key) { try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; } catch (_) { return []; } }
+  function pageVideos(params) {
+    const subjects = THEORY;
+    if (params.has('subject')) videoFilter.subject = subjects.includes(params.get('subject')) ? params.get('subject') : 'all';
+    if (params.has('unit')) videoFilter.unit = params.get('unit') || 'all';
+    if (params.has('topic')) videoFilter.search = params.get('topic');
+    const selectedCourse = videoFilter.subject !== 'all' ? getCourse(videoFilter.subject) : null;
+    const units = selectedCourse ? selectedCourse.units : [];
+    if (videoFilter.unit !== 'all' && selectedCourse && !units.some(u => u.id === videoFilter.unit)) videoFilter.unit = 'all';
+    const saved = safeVideoList('pcst_videoBookmarks');
+    const recent = safeVideoList('pcst_videoRecent');
+    let rows = THEORY.flatMap(code => { const co = getCourse(code); return co.units.flatMap(u => u.topics.map(topic => ({ code, course: co, unit: u, topic, id: `${code}/${u.id}/${topic.id}` }))); });
+    if (videoFilter.subject !== 'all') rows = rows.filter(row => row.code === videoFilter.subject);
+    if (videoFilter.unit !== 'all') rows = rows.filter(row => row.unit.id === videoFilter.unit);
+    if (videoFilter.search.trim()) { const query = videoFilter.search.toLowerCase(); rows = rows.filter(row => `${row.topic.title} ${row.unit.title} ${row.course.title}`.toLowerCase().includes(query)); }
+    if (videoFilter.savedOnly) rows = rows.filter(row => saved.includes(row.id));
+    const items = rows.map(row => { const query = `${row.topic.video || row.topic.title} ${row.course.title} ${row.unit.title} tutorial`; const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query); return `<article class="video-topic card"><div class="video-meta"><span class="tag">${row.code}</span><span class="tag">Unit ${row.unit.no}</span><span class="video-type">YouTube search · results not individually verified</span></div><h3>${esc(row.topic.title)}</h3><p class="muted small">${esc(row.course.title)} · ${esc(row.unit.title)}</p><div class="video-actions"><a class="btn primary" data-video-open="${esc(row.id)}" href="${url}" target="_blank" rel="noopener noreferrer">Search YouTube for this topic ↗</a><button class="btn" type="button" data-video-save="${esc(row.id)}">${saved.includes(row.id) ? '★ Saved search' : '☆ Save search'}</button></div></article>`; }).join('');
+    const recentRows = recent.map(id => { const [code, unitId, tid] = id.split('/'); const co = getCourse(code), u = co?.units.find(x => x.id === unitId), topic = u?.topics.find(x => x.id === tid); return topic ? `<li>${esc(topic.title)} · ${code}</li>` : ''; }).filter(Boolean).slice(0, 5).join('');
+    return `<div class="page-head"><span class="eyebrow">SYLLABUS-ORGANIZED VIDEO GUIDE</span><h1>Learn with videos</h1><p>Browse course → unit → topic. Each link opens a clearly labeled YouTube search for the matching syllabus topic. No individual videos, channels, lengths or thumbnails are represented as verified.</p></div><section class="video-filters card" aria-label="Filter syllabus topics"><label>Subject<select id="videoSubject"><option value="all">All five subjects</option>${subjects.map(code => `<option value="${code}" ${videoFilter.subject === code ? 'selected' : ''}>${code} · ${esc(getCourse(code).title)}</option>`).join('')}</select></label><label>Unit<select id="videoUnit" ${selectedCourse ? '' : 'disabled'}><option value="all">All units</option>${units.map(u => `<option value="${u.id}" ${videoFilter.unit === u.id ? 'selected' : ''}>Unit ${u.no} · ${esc(u.title)}</option>`).join('')}</select></label><label class="video-query">Topic search<input id="videoSearch" type="search" value="${esc(videoFilter.search)}" placeholder="Search syllabus topics"></label><button type="button" class="btn ${videoFilter.savedOnly ? 'primary' : ''}" id="videoSavedOnly" aria-pressed="${videoFilter.savedOnly}">${videoFilter.savedOnly ? '★ Saved only' : '☆ Saved searches'}</button></section><p class="small muted">${rows.length} syllabus topics · Links open YouTube in a new tab. Review results yourself; quality and availability are controlled by YouTube.</p><div class="video-grid">${items || '<div class="sr-empty">No matching syllabus topics. Adjust your filters or save a search from a topic.</div>'}</div>${recentRows ? `<details class="card recent-videos"><summary>Recently opened topic searches</summary><ul>${recentRows}</ul></details>` : ''}`;
+  }
+
   /* ---------- about / settings ---------- */
   function pageAbout() {
     const set = store.get('ai', { provider: 'local', key: '', model: '' });
@@ -511,7 +540,7 @@
 
     <div class="section-title"><span class="bar"></span>📚 About this app</div>
     <div class="card">
-      <p><b>PolyCST 3rd Sem</b> is a study companion for the 3rd semester Diploma in Computer Science & Technology
+      <p><b>3rdSem Nexus (3SN)</b> — Your Complete Semester Learning Companion — is a study companion for the 3rd semester Diploma in Computer Science & Technology
       (also CST/CSE/CSWT/IT) under the West Bengal State Council of Technical & Vocational Education — Revised 2022 syllabus.</p>
       <ul style="padding-left:20px">
         <li>Chapter-wise <b>topic explanations</b> exactly as per the syllabus</li>
@@ -519,9 +548,10 @@
         <li><b>PYQ archive</b> — board papers from Dec 2017 to Jan 2024</li>
         <li><b>Extra revision questions</b> for exam-point preparation</li>
         <li><b>Practice quiz</b> with instant explanations</li>
-        <li><b>AI assistant</b> per topic with animated/YouTube video finder</li>
+        <li><b>Local study assistant</b> for syllabus retrieval and context-aware help</li>
+        <li><b>Syllabus video guide</b> with direct topic-based YouTube searches; individual videos are not claimed as verified</li>
       </ul>
-      <p class="small muted">📱 Installable as a mobile app: open the browser menu → “Add to Home screen”. Works offline once loaded.</p>
+      <p class="small muted">📱 Install this web app from Home when your browser supports installation, or use the browser menu → “Add to Home screen”. The app shell and syllabus are cached for offline use once loaded.</p>
     </div>
 
     <div class="section-title"><span class="bar"></span>🧹 Data</div>
@@ -600,6 +630,7 @@
   function render() {
     const { parts, anchor } = parseHash();
     if (parts[0] !== 'practice') quiz = null;
+    if (parts[0] !== 'videos') renderedVideoRoute = null;
     let html, navKey = 'home';
     const onTopicAnchor = !!anchor;
 
@@ -619,12 +650,13 @@
     else if (parts[0] === 'assistant') { navKey = 'assistant'; html = pageHome(); openChat(); }
     else if (parts[0] === 'bookmarks') { html = pageBookmarks(); navKey = 'bookmarks'; }
     else if (parts[0] === 'about') { html = pageAbout(); navKey = 'about'; }
+    else if (parts[0] === 'videos') { const routeHash = location.hash; html = pageVideos(routeHash === renderedVideoRoute ? new URLSearchParams() : parseHash().query); renderedVideoRoute = routeHash; navKey = 'videos'; }
     else html = pageNotFound();
 
     app.innerHTML = html;
     $$('.sidenav a, .bottomnav a').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     $('#btnBack').hidden = parts.length === 0;
-    document.title = pageTitle(parts) + ' — PolyCST 3rd Sem';
+    document.title = pageTitle(parts) + ' — 3rdSem Nexus';
 
     if (!onTopicAnchor) window.scrollTo(0, 0);
     else {
@@ -638,12 +670,14 @@
     if (!parts.length) return 'Home';
     if (parts[0] === 'subject' || parts[0] === 'unit') { const c = getCourse(parts[1]); return c ? c.title : 'Study'; }
     if (parts[0] === 'pyq') return 'PYQ Papers';
+    if (parts[0] === 'paper') { const paper = ((window.PYQ && window.PYQ.papers) || []).find(item => item.id === parts[1]); return paper ? paper.title : 'Question paper'; }
     if (parts[0] === 'practice') return 'Practice Quiz';
     if (parts[0] === 'assistant') return 'AI Assistant';
     if (parts[0] === 'bookmarks') return 'Saved';
     if (parts[0] === 'about') return 'About';
+    if (parts[0] === 'videos') return 'Syllabus Video Guide';
     if (parts[0] === 'subjects') return 'Subjects';
-    return 'PolyCST';
+    return '3rdSem Nexus';
   }
 
   let timerH = null;
@@ -658,9 +692,19 @@
   }
 
   /* ================= events ================= */
+  document.addEventListener('change', e => { if (e.target.id === 'videoSubject') { videoFilter.subject = e.target.value; videoFilter.unit = 'all'; render(); } if (e.target.id === 'videoUnit') { videoFilter.unit = e.target.value; render(); } });
+  document.addEventListener('input', e => { if (e.target.id === 'videoSearch') { videoFilter.search = e.target.value; render(); const input = $('#videoSearch'); input.focus(); input.setSelectionRange(input.value.length, input.value.length); } });
+  document.addEventListener('click', e => { if (e.target.closest('#videoSavedOnly')) { videoFilter.savedOnly = !videoFilter.savedOnly; render(); } });
   document.addEventListener('click', e => {
     const t = e.target;
 
+    const videoOpen = t.closest('[data-video-open]');
+    if (videoOpen) { const rec = safeVideoList('pcst_videoRecent'); const id = videoOpen.dataset.videoOpen; localStorage.setItem('pcst_videoRecent', JSON.stringify([id, ...rec.filter(x => x !== id)].slice(0, 12))); }
+    const videoSave = t.closest('[data-video-save]');
+    if (videoSave) { const id = videoSave.dataset.videoSave; const saved = safeVideoList('pcst_videoBookmarks'); const next = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id]; localStorage.setItem('pcst_videoBookmarks', JSON.stringify(next)); toast(next.includes(id) ? 'Saved video search' : 'Removed saved search'); render(); return; }
+    const printButton = t.closest('[data-print-page], [data-print-target]');
+    if (printButton) { const target = printButton.dataset.printTarget ? document.getElementById(printButton.dataset.printTarget) : $('#app'); if (!target) return; $$('.print-target').forEach(el => el.classList.remove('print-target')); target.classList.add('print-target'); document.body.dataset.printScope = '1'; const meta = $('#printMeta'); meta.innerHTML = `<b>3rdSem Nexus · 3SN</b><span>${esc(document.title.replace(' — 3rdSem Nexus',''))} · Saved ${new Date().toLocaleString()}</span>`; meta.hidden = false; window.print(); setTimeout(() => { delete document.body.dataset.printScope; target.classList.remove('print-target'); meta.hidden = true; }, 1200); return; }
+    if (t.id === 'installApp') { const prompt = window.nexusInstallPrompt; if (!prompt) { toast('Use your browser menu → “Install app” or “Add to Home screen”.'); return; } prompt.prompt(); prompt.userChoice.then(choice => { if (choice.outcome === 'accepted') toast('3SN install started'); window.nexusInstallPrompt = null; }); return; }
     const qa = t.closest('[data-qa] .q');
     if (qa) { const card = qa.closest('.qa-card'); card.classList.toggle('open'); qa.setAttribute('aria-expanded', card.classList.contains('open')); qa.querySelector('.toggle').textContent = card.classList.contains('open') ? 'Hide ▾' : 'View ▸'; return; }
 
@@ -760,13 +804,16 @@
 
   /* chat wiring */
   function openChat(prefill, subject) {
-    $('#chatPanel').hidden = false; $('#chatFab').classList.add('hide');
+    $('#chatPanel').hidden = false; $('#chatFab').classList.add('hide'); $('#chatFab').setAttribute('aria-expanded', 'true');
+    const aiSettings = store.get('ai', { provider: 'local' });
+    const remoteConfigured = aiSettings.provider && aiSettings.provider !== 'local' && !!(aiSettings.key || '').trim();
+    $('#chatContextLabel').textContent = (remoteConfigured ? 'Your configured API · ' : 'Local syllabus assistant · ') + 'Full syllabus context';
     if (subject) window.Assistant.setContext(subject);
     if (prefill) { $('#chatText').value = prefill; $('#chatForm').requestSubmit(); }
     else if (!window.Assistant.started()) window.Assistant.greet();
     setTimeout(() => { if (!prefill) $('#chatText').focus(); }, 80);
   }
-  function closeChat() { $('#chatPanel').hidden = true; $('#chatFab').classList.remove('hide'); $('#chatFab').focus(); }
+  function closeChat() { $('#chatPanel').hidden = true; $('#chatFab').classList.remove('hide'); $('#chatFab').setAttribute('aria-expanded', 'false'); $('#chatFab').focus(); }
   $('#chatFab').onclick = () => openChat();
   $('#chatClose').onclick = closeChat;
   $('#chatCtxBtn').onclick = () => window.Assistant.toggleContextMenu();

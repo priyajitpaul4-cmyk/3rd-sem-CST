@@ -1,4 +1,4 @@
-/* PolyCST — AI Study Assistant
+/* 3rdSem Nexus — AI Study Assistant
    Default: offline retrieval over the built-in syllabus knowledge base.
    Optional: user-supplied Gemini / OpenAI-compatible API key (stored in localStorage only). */
 (function () {
@@ -105,7 +105,7 @@
   /* ---------- generative providers ---------- */
   function systemPrompt() {
     const co = context && context.code ? window[context.code] : null;
-    let s = 'You are the AI study assistant inside "PolyCST 3rd Sem", an offline-friendly study app for 3rd semester West Bengal Polytechnic Diploma students (Computer Science & Technology, Revised 2022 WBSCTE syllabus). ' +
+    let s = 'You are the local study assistant inside "3rdSem Nexus", an offline-friendly study app for 3rd semester West Bengal Polytechnic Diploma students (Computer Science & Technology, Revised 2022 WBSCTE syllabus). ' +
       'Subjects: CST201 Computer Programming in C, CST203 Scripting Languages (Python), CST205 Data Structures, CST207 Computer System Organization, CST209 Algorithms. ' +
       'Answer in clear, exam-oriented English: short definition first, then key points as bullets, formulas/algorithms where relevant, and finish with a "Exam tip" line mentioning how the board usually asks it (MCQ / 2-mark / 6-mark). ' +
       'Keep answers under 250 words unless asked for detail. Use simple language suitable for diploma students.';
@@ -173,7 +173,7 @@
 
   function greet() {
     chatStarted = true;
-    addBot('👋 **Hi! I\'m your 3rd-sem study buddy.**\n\nAsk me anything from the syllabus — definitions, explanations, PYQ answers, or revision tips. I can also find **animated / YouTube videos** for any topic.\n\nTry a question below 👇', true);
+    addBot('👋 **Welcome to 3rdSem AI.**\n\nBy default I search the built-in 3rd-sem syllabus and Q&A locally; that is retrieval, not a hosted generative AI service. If you configure your own provider in About & Settings, your prompts are sent directly to that provider.\n\nTry a question below, or choose a suggestion.');
   }
 
   function addBot(mdText, raw) {
@@ -292,6 +292,7 @@
   }
   function clearChat() {
     if (busy) return;
+    if (!window.confirm('Clear this conversation? This cannot be undone.')) return;
     $('#chatBody').replaceChildren(); chatStarted = false; greet();
     window.PolyCST.toast('Conversation cleared');
   }
@@ -331,7 +332,9 @@
         if (u) label += ' › U' + u.no + ' ' + u.title;
       }
     }
-    $('#chatContextLabel').textContent = label;
+    const settings = window.PolyCST.store.get('ai', { provider: 'local' });
+    const remoteConfigured = settings.provider && settings.provider !== 'local' && !!(settings.key || '').trim();
+    $('#chatContextLabel').textContent = (remoteConfigured ? 'Your configured API · ' : 'Local syllabus assistant · ') + label;
     window.PolyCST.toast('Context: ' + label);
   }
 
