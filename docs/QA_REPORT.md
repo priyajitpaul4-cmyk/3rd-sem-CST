@@ -15,7 +15,7 @@
 | `git diff --check` | Passed |
 | Local HTTP smoke at `0.0.0.0:8080` | Passed: `/`, app HTML, Nexus stylesheet, app JS, CST209 dataset, manifest, worker, SVG icon and maskable PNG all returned HTTP 200 with nonempty bodies |
 | Responsive visual run at 320/360/390/430 px, tablet and desktop; keyboard/screen-reader, real print-to-PDF, native installation and physical-device offline test | Not performed: no browser engine or automation/device harness was available |
-| GitHub push / PR | Pending final branch publish; do not merge or deploy |
+| GitHub push / PR | Pushed active branch `arena/47785c6c-3rd-sem-cst`; PR [#4](https://github.com/priyajitpaul4-cmyk/3rd-sem-CST/pull/4) opened to `main`; intentionally not merged or deployed |
 
 `npm run check` is repository-level automated testing, not a browser build, visual test or production deployment.
 
