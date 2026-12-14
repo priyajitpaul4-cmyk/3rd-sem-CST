@@ -11,6 +11,11 @@ for (const file of required) {
   if (!fs.existsSync(path.join(root, file))) throw new Error(`Missing deployment resource: ${file}`);
 }
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const liveUrl = 'https://priyajitpaul4-cmyk.github.io/3rd-sem-CST/';
+const demoBadge = `[![🚀 Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_Website-183B66?style=for-the-badge)](${liveUrl})`;
+const fallback = `**Live Website:** [${liveUrl}](${liveUrl})`;
+if (!readme.startsWith('# PolyCST') || !readme.includes(demoBadge) || readme.indexOf(demoBadge) > 700 || !readme.includes(fallback) || readme.indexOf(fallback) > 900) throw new Error('README must include the clickable production Live Demo badge and fallback near the top.');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 if (manifest.start_url !== './' || manifest.scope !== './') throw new Error('Manifest paths must remain relative to the GitHub Pages repository base.');
 for (const match of html.matchAll(/(?:src|href)="((?:css|js|data|assets)\/[^"#?]+)"/g)) {
