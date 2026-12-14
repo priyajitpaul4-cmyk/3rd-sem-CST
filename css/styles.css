@@ -385,3 +385,4 @@ html[data-theme="dark"] .btn.saved{background:#064e3b;border-color:#10b981;color
 .markdown li{margin:4px 0}
 .markdown code{background:var(--surface2);padding:1.5px 6px;border-radius:6px;font-size:.92em;font-family:Consolas,monospace}
 .footer-note{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:12.3px;color:var(--muted);text-align:center}
+[hidden]{display:none!important}
